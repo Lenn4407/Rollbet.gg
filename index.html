@@ -99,6 +99,66 @@ a{color:inherit;text-decoration:none}
 .foot-col a svg{width:20px;height:20px;fill:currentColor;flex:none}
 @media(max-width:820px){.foot-cols{width:100%;justify-content:space-around}.foot-logo{font-size:38px}.foot-logo img{width:38px}.lang{flex-wrap:wrap}.lang-select{min-width:220px;height:54px}}
 
+/* ===== Chat (right sidebar) ===== */
+:root{--chat-w:340px}
+body{padding-right:var(--chat-w)}
+.header{right:var(--chat-w)}
+#top{min-height:100vh}
+.chat{position:fixed;top:0;right:0;bottom:0;width:var(--chat-w);z-index:60;display:flex;flex-direction:column;background:rgba(5,20,36,.94);border-left:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.chat-top{display:flex;align-items:center;gap:10px;padding:12px}
+.rain-btn{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;height:44px;padding:0 14px;border-radius:12px;background:rgba(10,45,62,.85);border:1px solid rgba(15,217,160,.35);color:#0fd9a0;font:800 15px "Exo 2","Segoe UI",sans-serif;cursor:pointer;transition:border-color .2s}
+.rain-btn:hover{border-color:rgba(15,217,160,.7)}
+.rain-btn .bal{display:flex;align-items:center;gap:6px;margin-left:auto;color:#eaf6ff}
+.gem{width:16px;height:16px;fill:#2be39a;filter:drop-shadow(0 0 5px rgba(43,227,154,.6))}
+.rain-btn .caret{width:11px;height:8px;fill:#0fd9a0}
+.online{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:22px;background:rgba(10,45,62,.85);border:1px solid rgba(15,217,160,.25);font-weight:800;color:#eaf6ff}
+.online i{width:12px;height:12px;border-radius:50%;background:#0fd9a0;box-shadow:0 0 8px #0fd9a0}
+.rain-pop{margin:0 12px 8px;padding:14px;border-radius:12px;background:rgba(8,32,54,.95);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.rain-pop[hidden],.chat-lock[hidden],.emoji-pop[hidden]{display:none}
+.rain-pop label{display:flex;flex-direction:column;gap:6px;font-weight:800;font-size:13px;color:var(--muted)}
+.rain-pop input{height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:rgba(3,14,26,.8);color:#fff;font:700 15px "Exo 2",sans-serif;outline:0}
+.rain-pop input:focus{border-color:rgba(15,217,160,.6)}
+.rain-pop .btn{padding:10px;border:0;cursor:pointer;font-family:inherit}
+.rain-err{margin:0;min-height:0;font-size:13px;font-weight:700;color:#ff7b7b}
+.chat-feed{flex:1;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin;scrollbar-color:rgba(15,217,160,.3) transparent}
+.msg{display:flex;gap:10px;padding:9px 10px;border-radius:10px;background:rgba(8,30,50,.55);animation:pop .2s ease}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.av{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#03221a;background:linear-gradient(135deg,#0fd9a0,#0a8f6c)}
+.msg-body{min-width:0}
+.msg-head{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;color:#eaf6ff}
+.lvl{padding:1px 7px;border-radius:6px;font-size:12px;font-weight:800;color:#dbeaff;background:#2b5fb8}
+.msg-text{margin-top:2px;font-size:14px;color:var(--muted);word-break:break-word;overflow-wrap:anywhere}
+.rain-card{position:relative;text-align:center;padding:16px 12px;border-radius:12px;background:linear-gradient(180deg,rgba(15,120,100,.55),rgba(8,50,60,.6));border:1px solid rgba(15,217,160,.4)}
+.rain-card .gem{width:28px;height:28px;margin-bottom:2px}
+.rain-card h4{margin:0 0 4px;font-size:15px;color:#eaf6ff}
+.rain-card p{margin:0 0 10px;font-size:13px;font-weight:700;color:#bfe9df}
+.rain-amt{display:inline-flex;align-items:center;gap:6px;padding:5px 16px;border-radius:8px;background:rgba(3,14,26,.55);color:#ffc93c;font-weight:800}
+.rain-amt i{width:14px;height:14px;border-radius:50%;background:#ffc93c;box-shadow:0 0 6px rgba(255,201,60,.6)}
+.rain-card .join{display:block;margin:10px auto 0;padding:8px 26px;border:0;border-radius:9px;font:800 14px "Exo 2",sans-serif;color:#032218;background:linear-gradient(135deg,#0fd9a0,#0a8f6c);cursor:pointer}
+.rain-card .join:disabled{opacity:.6;cursor:default}
+.chat-lock{margin:0 12px 8px;padding:10px 12px;border-radius:10px;text-align:center;font-size:13px;font-weight:700;color:#ffc93c;background:rgba(255,190,60,.1);border:1px solid rgba(255,190,60,.25)}
+.emoji-pop{display:flex;flex-wrap:wrap;gap:4px;margin:0 12px 8px;padding:8px;border-radius:10px;background:rgba(8,32,54,.95);border:1px solid var(--line)}
+.emoji-pop button{width:34px;height:34px;border:0;border-radius:8px;background:transparent;font-size:20px;cursor:pointer}
+.emoji-pop button:hover{background:rgba(255,255,255,.1)}
+.chat-input{display:flex;align-items:center;gap:8px;margin:0;padding:12px;border-top:1px solid var(--line);background:rgba(4,15,28,.9)}
+.chat-input input{flex:1;min-width:0;height:42px;padding:0 12px;border-radius:10px;border:1px solid transparent;background:rgba(3,14,26,.7);color:#fff;font:600 14px "Exo 2","Segoe UI",sans-serif;outline:0}
+.chat-input input:focus{border-color:rgba(15,217,160,.45)}
+.chat-input input:disabled{opacity:.5;cursor:not-allowed}
+.chat-input .ic{width:40px;height:40px;flex:none;display:grid;place-items:center;border:0;border-radius:10px;cursor:pointer;color:#7ea3c6;background:rgba(20,110,110,.28);transition:.2s}
+.chat-input .ic:hover{color:#fff;background:rgba(20,160,140,.4)}
+.chat-input .ic svg{width:20px;height:20px;fill:currentColor}
+.chat-input .send{color:#fff;background:#12a888}
+.chat-toggle{display:none}
+@media(max-width:900px){
+ :root{--chat-w:0px}
+ .chat{width:min(340px,100vw);transform:translateX(100%);transition:transform .25s ease;z-index:80}
+ .chat.open{transform:none}
+ .header{right:0}
+ body{padding-right:0}
+ .chat-toggle{display:grid;place-items:center;position:fixed;right:16px;bottom:16px;z-index:70;width:52px;height:52px;border:0;border-radius:50%;cursor:pointer;background:linear-gradient(135deg,#0fd9a0,#0a8f6c);box-shadow:0 6px 24px rgba(15,217,160,.4)}
+ .chat-toggle svg{width:24px;height:24px;fill:#032218}
+}
+
 </style>
 </head>
 <body>
@@ -145,27 +205,7 @@ a{color:inherit;text-decoration:none}
   </div>
 </header>
 
-<main id="top">
-  <section class="hero">
-    <h1>Welcome to Rollbet</h1>
-    <p>Write your headline text here. Short and clear works best.</p>
-    <div class="actions"><a class="btn primary" href="#features">Explore</a><a class="btn ghost" href="#about">Learn more</a></div>
-  </section>
-
-  <section class="section" id="features">
-    <h2>Features</h2>
-    <div class="grid">
-      <div class="card"><h3>Feature one</h3><p>Short description of this feature goes here.</p></div>
-      <div class="card"><h3>Feature two</h3><p>Short description of this feature goes here.</p></div>
-      <div class="card"><h3>Feature three</h3><p>Short description of this feature goes here.</p></div>
-    </div>
-  </section>
-
-  <section class="section" id="about">
-    <h2>About</h2>
-    <div class="card"><p>Tell people who you are and what your site is about.</p></div>
-  </section>
-</main>
+<main id="top"></main>
 
 <footer class="footer">
   <div class="footer-inner">
@@ -206,6 +246,28 @@ a{color:inherit;text-decoration:none}
   </div>
 </footer>
 
+<!-- 4) CHAT -->
+<aside id="chat" class="chat" aria-label="Chat">
+  <div class="chat-top">
+    <button class="rain-btn" id="rain-toggle" type="button"><span>Tip Rain</span><span class="bal"><svg class="gem" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"/></svg><b id="chat-balance">0.00</b></span><svg class="caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5z"/></svg></button>
+    <div class="online" title="Online"><i></i><span id="chat-online">1</span></div>
+  </div>
+  <div class="rain-pop" id="rain-pop" hidden>
+    <label>Rain amount<input id="rain-amount" type="number" min="0.01" step="0.01" value="10" inputmode="decimal"></label>
+    <button class="btn primary" id="rain-start" type="button">Start Rain</button>
+    <p class="rain-err" id="rain-err" role="alert"></p>
+  </div>
+  <div class="chat-feed" id="chat-feed" aria-live="polite"></div>
+  <div class="chat-lock" id="chat-lock" hidden>You need to be <b>level 1</b> to chat.</div>
+  <div class="emoji-pop" id="emoji-pop" hidden></div>
+  <form class="chat-input" id="chat-form" autocomplete="off">
+    <input id="chat-text" type="text" maxlength="200" placeholder="Message..." aria-label="Message">
+    <button type="button" class="ic" id="emoji-btn" aria-label="Emoji"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.3"/><circle cx="15" cy="10" r="1.3"/><path d="M8 14c1 2 2.4 3 4 3s3-1 4-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button type="submit" class="ic send" id="chat-send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M3 11.5L21 3l-6.5 18-3.2-7.3z"/></svg></button>
+  </form>
+</aside>
+<button class="chat-toggle" id="chat-toggle" type="button" aria-label="Open chat"><svg viewBox="0 0 24 24"><path d="M3 4h18v13H9l-5 4v-4H3z"/></svg></button>
+
 <script>
 /* Hides the loader once the page has fully loaded (and at least data-min-time ms have passed). */
 (function () {
@@ -227,6 +289,125 @@ a{color:inherit;text-decoration:none}
   }
   if (document.readyState === 'complete') finish();
   else window.addEventListener('load', finish);
+})();
+
+</script>
+<script>
+/* Chat + rain. Client-side only: hook send/rain into your backend where marked. */
+(function () {
+  /* ---- EDIT ME: the logged-in user (level comes from your backend) ---- */
+  var USER = { name: 'You', level: 1, balance: 1037.74 };
+  var ONLINE = 1;
+  var MIN_LEVEL = 1;      // minimum level needed to chat / tip / join rain
+  var COOLDOWN = 2000;    // ms between messages
+  var RAIN_TIME = 15;     // seconds a rain stays open
+  var EMOJIS = ['😀','😂','😍','😎','🔥','💎','🎉','👍','😭','🤝','💰','🍀'];
+
+  var chat = document.getElementById('chat');
+  if (!chat) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var feed = $('chat-feed'), form = $('chat-form'), input = $('chat-text');
+  var lock = $('chat-lock'), pop = $('rain-pop'), err = $('rain-err'), emo = $('emoji-pop');
+  var lastSent = 0;
+
+  function canChat() { return USER.level >= MIN_LEVEL; }
+  function money(n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function renderBalance() { $('chat-balance').textContent = money(USER.balance); }
+  function scroll() { feed.scrollTop = feed.scrollHeight; }
+  function trim() { while (feed.children.length > 100) feed.removeChild(feed.firstChild); }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+  function applyLevel() {
+    var ok = canChat();
+    input.disabled = !ok;
+    $('chat-send').disabled = !ok;
+    input.placeholder = ok ? 'Message...' : 'Reach level ' + MIN_LEVEL + ' to chat';
+    lock.hidden = ok;
+  }
+
+  function addMessage(name, level, text) {
+    var m = el('div', 'msg');
+    var av = el('div', 'av', (name || '?').charAt(0).toUpperCase());
+    var body = el('div', 'msg-body');
+    var head = el('div', 'msg-head');
+    head.appendChild(el('span', 'lvl', String(level)));
+    head.appendChild(el('span', null, name));
+    body.appendChild(head);
+    body.appendChild(el('div', 'msg-text', text));
+    m.appendChild(av); m.appendChild(body);
+    feed.appendChild(m); trim(); scroll();
+  }
+  window.RollbetChat = { addMessage: addMessage };  // call this for messages coming from your server
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!canChat()) { lock.hidden = false; return; }
+    var text = input.value.trim();
+    if (!text) return;
+    var now = Date.now();
+    if (now - lastSent < COOLDOWN) return;
+    lastSent = now;
+    addMessage(USER.name, USER.level, text);   // TODO: also send `text` to your server here
+    input.value = '';
+    emo.hidden = true;
+  });
+
+  /* emoji picker */
+  EMOJIS.forEach(function (x) {
+    var b = el('button', null, x); b.type = 'button';
+    b.addEventListener('click', function () { if (!input.disabled) { input.value += x; input.focus(); } });
+    emo.appendChild(b);
+  });
+  $('emoji-btn').addEventListener('click', function () { emo.hidden = !emo.hidden; });
+
+  /* rain */
+  $('rain-toggle').addEventListener('click', function () { pop.hidden = !pop.hidden; err.textContent = ''; });
+  $('rain-start').addEventListener('click', function () {
+    var amt = Math.round(parseFloat($('rain-amount').value) * 100) / 100;
+    if (!canChat()) { err.textContent = 'You need level ' + MIN_LEVEL + ' to tip rain.'; return; }
+    if (!(amt > 0)) { err.textContent = 'Enter a valid amount.'; return; }
+    if (amt > USER.balance) { err.textContent = 'Not enough balance.'; return; }
+    err.textContent = ''; pop.hidden = true;
+    USER.balance -= amt; renderBalance();      // TODO: do this on the server
+    startRain(amt);
+  });
+
+  function gem() {
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'gem');
+    var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', 'M6 3h12l4 6-10 12L2 9z'); s.appendChild(p); return s;
+  }
+  function amountPill(a) { var d = el('div', 'rain-amt'); d.appendChild(el('i')); d.appendChild(el('span', null, money(a))); return d; }
+
+  function startRain(amount) {
+    var card = el('div', 'rain-card'), joined = 0, left = RAIN_TIME;
+    var title = el('h4', null, 'Rain!'), sub = el('p', null, USER.name + ' made it rain'), join = el('button', 'join', 'Join (' + left + 's)');
+    join.type = 'button';
+    card.appendChild(gem()); card.appendChild(title); card.appendChild(sub); card.appendChild(amountPill(amount)); card.appendChild(join);
+    feed.appendChild(card); trim(); scroll();
+    join.addEventListener('click', function () {
+      if (!canChat()) { sub.textContent = 'You need level ' + MIN_LEVEL + ' to join.'; return; }
+      joined = 1; join.disabled = true;      // TODO: register the join on the server
+    });
+    var t = setInterval(function () {
+      left--;
+      if (joined) join.textContent = 'Joined (' + left + 's)'; else join.textContent = 'Join (' + left + 's)';
+      if (left > 0) return;
+      clearInterval(t);
+      join.remove();
+      title.textContent = 'Rain Faded Away';
+      sub.textContent = joined + (joined === 1 ? ' Participant was' : ' Participants were') + ' awarded';
+      if (joined) { USER.balance += amount / joined; renderBalance(); }
+      else { USER.balance += amount; renderBalance(); }   // nobody joined: refund
+    }, 1000);
+  }
+
+  /* mobile drawer */
+  $('chat-toggle').addEventListener('click', function () { chat.classList.toggle('open'); });
+
+  $('chat-online').textContent = ONLINE;
+  renderBalance(); applyLevel();
 })();
 
 </script>

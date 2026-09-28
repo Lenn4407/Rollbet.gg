@@ -11,3 +11,5 @@ Change the loading text: data-text="..." on #page-loader (and the .brand span). 
 Minimum loading time (ms): data-min-time="2500".
 Background only (no loader): keep the .site-bg block and the CSS, remove the
 #page-loader block and the script. Your content goes above it (z-index:-1).
+
+CHAT: js/chat.js. At the top, USER = {name, level, balance} (set level from your backend). Chat, Tip Rain and Join Rain need level 1 (MIN_LEVEL). It has no fake messages: push real ones with RollbetChat.addMessage(name, level, text).
