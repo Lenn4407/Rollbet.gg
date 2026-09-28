@@ -35,8 +35,8 @@
     var av = el('div', 'av', (name || '?').charAt(0).toUpperCase());
     var body = el('div', 'msg-body');
     var head = el('div', 'msg-head');
-    head.appendChild(el('span', 'lvl', String(level)));
     head.appendChild(el('span', null, name));
+    head.appendChild(el('span', 'lvl', String(level)));
     body.appendChild(head);
     body.appendChild(el('div', 'msg-text', text));
     m.appendChild(av); m.appendChild(body);
@@ -81,15 +81,17 @@
     var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'gem');
     var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    p.setAttribute('d', 'M6 3h12l4 6-10 12L2 9z'); s.appendChild(p); return s;
+    p.setAttribute('d', 'M6 3h12l4 6-10 12L2 9z'); s.appendChild(p);
+    var f = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    f.setAttribute('class', 'facet'); f.setAttribute('d', 'M2 9h20M9 3l-2 6 5 12 5-12-2-6'); s.appendChild(f); return s;
   }
-  function amountPill(a) { var d = el('div', 'rain-amt'); d.appendChild(el('i')); d.appendChild(el('span', null, money(a))); return d; }
+  function amountPill(a) { var d = el('div', 'rain-amt'); d.appendChild(el('i', 'coin')); d.appendChild(el('span', null, money(a))); return d; }
 
   function startRain(amount) {
     var card = el('div', 'rain-card'), joined = 0, left = RAIN_TIME;
     var title = el('h4', null, 'Rain!'), sub = el('p', null, USER.name + ' made it rain'), join = el('button', 'join', 'Join (' + left + 's)');
     join.type = 'button';
-    card.appendChild(gem()); card.appendChild(title); card.appendChild(sub); card.appendChild(amountPill(amount)); card.appendChild(join);
+    var gems = el('div', 'gems'); gems.appendChild(gem()); gems.appendChild(gem()); card.appendChild(gems); card.appendChild(title); card.appendChild(sub); card.appendChild(amountPill(amount)); card.appendChild(join);
     feed.appendChild(card); trim(); scroll();
     join.addEventListener('click', function () {
       if (!canChat()) { sub.textContent = 'You need level ' + MIN_LEVEL + ' to join.'; return; }
