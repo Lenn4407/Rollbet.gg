@@ -24,7 +24,6 @@ a{color:inherit;text-decoration:none}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px;backdrop-filter:blur(8px);transition:transform .2s,border-color .2s}
 .card:hover{transform:translateY(-4px);border-color:rgba(15,217,160,.5)}
 .card h3{margin:0 0 8px}.card p{margin:0;color:var(--muted)}
-.footer{text-align:center;padding:36px 20px;color:var(--muted);border-top:1px solid var(--line);background:rgba(5,22,39,.5)}
 @media(max-width:700px){.nav a:not(.btn){display:none}}
 
 /* ===== Sub nav bar ===== */
@@ -45,3 +44,27 @@ a{color:inherit;text-decoration:none}
 .hero{padding-top:190px}
 @media(max-width:900px){.sub-right a{font-size:0;gap:0}.sub-right svg{width:22px;height:22px}.lb{padding:0 14px;font-size:15px}}
 @media(max-width:560px){.lb span{display:none}.soc{width:30px;height:30px}}
+
+/* ===== Footer ===== */
+.footer{text-align:left;padding:0;color:var(--muted);border-top:1px solid var(--line);background:linear-gradient(180deg,rgba(6,24,42,.92),rgba(4,17,31,.97))}
+.footer-inner{max-width:1400px;margin:0 auto;padding:40px clamp(16px,4vw,56px) 44px;display:flex;justify-content:space-between;gap:48px;flex-wrap:wrap}
+.foot-left{flex:1 1 460px;max-width:880px}
+.foot-brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.foot-logo{display:flex;align-items:center;margin-right:8px;font-weight:800;font-style:italic;font-size:46px;line-height:1;letter-spacing:-.02em;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.foot-logo img{width:46px;height:auto;margin:0 -2px;filter:drop-shadow(0 0 8px rgba(20,255,190,.5))}
+.foot-left p{margin:0 0 18px;font-size:15.5px;line-height:1.6;color:#5f8fb8;max-width:860px}
+.lang{display:flex;align-items:center;gap:16px;margin-top:26px}
+.lang-label{font-weight:800;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:#7ea3c6}
+.lang-select{position:relative;display:flex;align-items:center;min-width:258px;height:62px;padding:0 18px 0 16px;border-radius:12px;background:rgba(6,26,46,.9);border:1px solid rgba(120,220,200,.22);box-shadow:0 4px 18px rgba(0,0,0,.25);color:#3fe0c0;cursor:pointer;transition:border-color .2s}
+.lang-select:hover,.lang-select:focus-within{border-color:rgba(15,217,160,.6)}
+.lang-select .globe{width:32px;height:32px;padding:5px;border-radius:50%;background:rgba(20,160,140,.2);flex:none}
+.lang-select select{appearance:none;-webkit-appearance:none;flex:1;height:100%;margin-left:14px;padding:0 28px 0 0;background:transparent;border:0;outline:0;color:#fff;font:800 18px "Exo 2","Segoe UI",sans-serif;cursor:pointer}
+.lang-select select option{background:#061a2e;color:#fff}
+.lang-select .caret{position:absolute;right:18px;top:50%;width:13px;height:9px;margin-top:-4px;fill:#0fd9a0;pointer-events:none}
+.foot-cols{display:flex;gap:clamp(24px,4vw,60px);align-items:flex-start}
+.foot-col{display:flex;flex-direction:column;align-items:center;gap:20px;min-width:160px}
+.foot-title{display:inline-block;padding:11px 32px;margin-bottom:6px;border-radius:12px;font-weight:800;font-size:20px;color:#0fd9a0;background:rgba(10,45,62,.85);border:1px solid rgba(15,217,160,.35);box-shadow:0 0 0 4px rgba(20,160,140,.1),0 6px 20px rgba(0,0,0,.25)}
+.foot-col a{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:#5f8fb8;transition:color .2s}
+.foot-col a:hover{color:#fff}
+.foot-col a svg{width:20px;height:20px;fill:currentColor;flex:none}
+@media(max-width:820px){.foot-cols{width:100%;justify-content:space-around}.foot-logo{font-size:38px}.foot-logo img{width:38px}.lang{flex-wrap:wrap}.lang-select{min-width:220px;height:54px}}
