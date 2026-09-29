@@ -60,16 +60,16 @@
   <a class="hero" href="#crossroad" data-game="crossroad" aria-label="Cock'a Doodle Dooo - See what's new"><img src="img/hero.jpg" alt="Cock'a Doodle Dooo. You request, we deliver. Crossroad is here, check it out!"></a>
   <div class="all-games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="13" height="16" rx="2"/><path d="M17 5l4 1-3 15-1-.3z"/></svg>All Games</div>
   <section class="games" aria-label="All games">
-<a class="tile big" href="#battles" data-game="battles" aria-label="Play Battles"><span class="art"><img src="img/g_battles.jpg" alt="Battles"></span><span class="name">Battles</span><em class="badge hot">HOT</em></a>
-<a class="tile big" href="#crossroad" data-game="crossroad" aria-label="Play Crossroad"><span class="art"><img src="img/g_crossroad.jpg" alt="Crossroad"></span><span class="name">Crossroad</span><em class="badge new">NEW</em></a>
-<a class="tile" href="#crash" data-game="crash" aria-label="Play Crash"><span class="art"><img src="img/g_crash.jpg" alt="Crash"></span><span class="name">Crash</span></a>
-<a class="tile" href="#blackjack" data-game="blackjack" aria-label="Play Blackjack"><span class="art"><img src="img/g_blackjack.jpg" alt="Blackjack"></span><span class="name">Blackjack</span></a>
-<a class="tile" href="#mines" data-game="mines" aria-label="Play Mines"><span class="art"><img src="img/g_mines.jpg" alt="Mines"></span><span class="name">Mines</span></a>
-<a class="tile" href="#jackpot" data-game="jackpot" aria-label="Play Jackpot"><span class="art"><img src="img/g_jackpot.jpg" alt="Jackpot"></span><span class="name">Jackpot</span></a>
-<a class="tile cut" href="#duels" data-game="duels" aria-label="Play Duels"><span class="art"><img src="img/g_duels.jpg" alt="Duels"></span><span class="name">Duels</span></a>
-<a class="tile cut" href="#upgrader" data-game="upgrader" aria-label="Play Upgrader"><span class="art"><img src="img/g_slide.jpg" alt="Slide"></span><span class="name">Upgrader</span></a>
-<a class="tile cut" href="#towers" data-game="towers" aria-label="Play Towers"><span class="art"><img src="img/g_towers.jpg" alt="Towers"></span><span class="name">Towers</span></a>
-<a class="tile cut" href="#cases" data-game="cases" aria-label="Play Cases"><span class="art"><img src="img/g_cases.jpg" alt="Cases"></span><span class="name">Cases</span></a>
+<a class="tile big" href="#battles" data-game="battles" aria-label="Play Battles"><span class="art"><img src="img/t_battles.jpg" alt="Battles"></span><em class="badge hot">HOT</em></a>
+<a class="tile big" href="#crossroad" data-game="crossroad" aria-label="Play Crossroad"><span class="art"><img src="img/g_crossroad.jpg" alt="Crossroad"></span><em class="badge new">NEW</em></a>
+<a class="tile" href="#crash" data-game="crash" aria-label="Play Crash"><span class="art"><img src="img/t_crash.jpg" alt="Crash"></span></a>
+<a class="tile" href="#blackjack" data-game="blackjack" aria-label="Play Blackjack"><span class="art"><img src="img/t_blackjack.jpg" alt="Blackjack"></span></a>
+<a class="tile" href="#mines" data-game="mines" aria-label="Play Mines"><span class="art"><img src="img/t_mines.jpg" alt="Mines"></span></a>
+<a class="tile" href="#jackpot" data-game="jackpot" aria-label="Play Jackpot"><span class="art"><img src="img/t_jackpot.jpg" alt="Jackpot"></span></a>
+<a class="tile" href="#duels" data-game="duels" aria-label="Play Duels"><span class="art"><img src="img/t_duels.jpg" alt="Duels"></span></a>
+<a class="tile" href="#upgrader" data-game="upgrader" aria-label="Play Upgrader"><span class="art"><img src="img/t_upgrader.jpg" alt="Slide"></span></a>
+<a class="tile" href="#towers" data-game="towers" aria-label="Play Towers"><span class="art"><img src="img/g_towers.jpg" alt="Towers"></span></a>
+<a class="tile" href="#cases" data-game="cases" aria-label="Play Cases"><span class="art"><img src="img/t_cases.jpg" alt="Cases"></span></a>
   </section>
 </main>
 
@@ -77,10 +77,10 @@
   <div class="m-panel">
     <div class="seg"><button type="button" class="on">Manual</button><button type="button" disabled title="Coming soon">Automatic</button></div>
     <div class="seg"><button type="button" id="m-fair">Fairness</button><button type="button" id="m-mute" aria-pressed="false">Mute</button></div>
-    <label class="fld"><svg class="gem" aria-hidden="true"><use href="#gem"/></svg> Bet Amount<span class="amt"><input id="m-bet" value="10.00" inputmode="decimal" aria-label="Bet amount"><button type="button" data-a="min">Min</button><button type="button" data-a="half">1/2</button><button type="button" data-a="dbl">2X</button><button type="button" data-a="max">Max</button></span></label>
+    <label class="fld"><span><svg class="gem" aria-hidden="true"><use href="#gem"/></svg> Bet Amount</span><span class="amt"><input id="m-bet" value="10.00" inputmode="decimal" aria-label="Bet amount"><button type="button" data-a="min">Min</button><button type="button" data-a="half">1/2</button><button type="button" data-a="dbl">2X</button><button type="button" data-a="max">Max</button></span></label>
     <label class="fld">Grid<select id="m-grid"><option value="3">3x3</option><option value="4">4x4</option><option value="5" selected>5x5</option><option value="6">6x6</option></select></label>
     <label class="fld">Mines<select id="m-mines"></select></label>
-    <div class="pair"><div class="fld"><svg class="gem" aria-hidden="true"><use href="#gem"/></svg> Cashout<output class="box" id="m-cash"></output></div><div class="fld"><svg class="gem" aria-hidden="true"><use href="#gem"/></svg> Next Tile<output class="box" id="m-next"></output></div></div>
+    <div class="pair"><div class="fld"><span><svg class="gem" aria-hidden="true"><use href="#gem"/></svg> Cashout</span><output class="box" id="m-cash"></output></div><div class="fld"><span><svg class="gem" aria-hidden="true"><use href="#gem"/></svg> Next Tile</span><output class="box" id="m-next"></output></div></div>
     <button type="button" class="ghost" id="m-random" disabled>Random Tile</button>
     <button type="button" class="go" id="m-go">Place Bet</button>
     <p class="err" id="m-err" role="alert"></p>
@@ -99,6 +99,11 @@
 <section class="home gm" data-view="duels" hidden aria-label="duels"></section>
 <section class="home gm" data-view="blackjack" hidden aria-label="blackjack"></section><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="ra" d="M9 44A24 24 0 0 1 16 14"/><path id="rb" d="M44 14A24 24 0 0 1 51 44"/></defs></svg>
 <section class="home gm" data-view="upgrader" hidden aria-label="upgrader"></section>
+<section class="home gm" data-view="crash" hidden aria-label="crash"></section>
+<section class="home gm" data-view="crossroad" hidden aria-label="crossroad"></section>
+<section class="home gm" data-view="jackpot" hidden aria-label="jackpot"></section>
+<section class="home gm" data-view="cases" hidden aria-label="cases"></section>
+<section class="home gm" data-view="towers" hidden aria-label="towers"></section>
 <dialog id="fair-dlg"><h2>Fairness</h2><p>Mine positions are drawn with your browser's secure random generator when a round starts. For real-money play, move this to your server and publish a hashed seed before each round.</p><button type="button" class="btn primary" onclick="this.closest('dialog').close()">Close</button></dialog>
 <dialog id="game-dlg"><div class="dlg-art"><img alt=""></div><h2 id="dlg-title"></h2><p>This is where the game opens. Point this link at your game page in <code>index.html</code>.</p><button type="button" id="dlg-close" class="btn primary">Close</button></dialog>
 
@@ -145,4 +150,5 @@
 <script src="js/home.js"></script>
 <script src="js/mines.js"></script>
 <script src="js/games.js"></script>
+<script src="js/more.js"></script>
 </body></html>

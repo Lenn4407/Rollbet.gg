@@ -1,6 +1,6 @@
 /* Mines. Client-side demo: balance lives in localStorage. Hook real bets/balance into your backend where marked. */
 (function () {
-  var START_BALANCE = 100000, EDGE = 0.9, KEY = 'rollbet_demo_v2';   // EDGE: payout factor (0.9 = same as the reference)
+  var START_BALANCE = 500000, EDGE = 0.9, KEY = 'rollbet_demo_v3';   // EDGE: payout factor (0.9 = same as the reference)
   var $ = function (i) { return document.getElementById(i); };
   var S = { bal: START_BALANCE, hist: [] }, G = null, muted = false, tab = 'all', ac;
   try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s.bal === 'number') S = s; } catch (e) {}
@@ -26,6 +26,17 @@
     var T = cells(), sel = $('m-mines'), cur = Math.min(+sel.value || 1, T - 1), h = '';
     for (var i = 1; i < T; i++) h += '<option' + (i === cur ? ' selected' : '') + '>' + i + '</option>';
     sel.innerHTML = h;
+  }
+  function burst(c, cls) {
+    for (var i = 0; i < 9; i++) {
+      var s = document.createElement('i'), a = i / 9 * 6.283 + Math.random() * .6, d = 30 + Math.random() * 26;
+      s.className = 'spk ' + (cls || ''); s.style.setProperty('--dx', Math.cos(a) * d + 'px'); s.style.setProperty('--dy', Math.sin(a) * d + 'px'); c.appendChild(s);
+    }
+    setTimeout(function () { Array.prototype.forEach.call(c.querySelectorAll('.spk'), function (e) { e.remove(); }); }, 800);
+  }
+  function shake() {
+    var b = document.querySelector('.m-board'); b.classList.remove('shake', 'flash'); void b.offsetWidth; b.classList.add('shake', 'flash');
+    setTimeout(function () { b.classList.remove('shake', 'flash'); }, 700);
   }
   function board() {
     var n = +$('m-grid').value, el = $('m-cells'); el.style.setProperty('--n', n); el.innerHTML = '';
@@ -56,22 +67,25 @@
   function pick(i) {
     if (!G || G.over || G.open.indexOf(i) > -1) return;
     var c = $('m-cells').children[i];
-    if (G.mines.indexOf(i) > -1) { c.classList.add('hit'); end(false); return; }
-    G.open.push(i); c.classList.add('safe'); beep(480 + G.open.length * 35, .08);
+    if (G.mines.indexOf(i) > -1) { c.classList.add('mine', 'hit'); burst(c, 'red'); shake(); end(false); return; }
+    G.open.push(i); c.classList.add('safe'); burst(c); beep(480 + G.open.length * 35, .08);
     if (G.open.length === G.T - G.M) end(true, true); else ui();
   }
   function end(win, clear) {
     G.over = true; var k = G.open.length, m = win ? raw(k, G.T, G.M) : 0, pay = win ? fl(G.bet * m) : 0;
     if (win) S.bal = fl(S.bal + pay);
-    Array.prototype.forEach.call($('m-cells').children, function (c, i) {
-      if (G.mines.indexOf(i) > -1) c.classList.add('mine'); else if (!c.classList.contains('safe')) c.classList.add('dim');
+    var g = G, k = 0, cs = $('m-cells').children, delay;
+    Array.prototype.forEach.call(cs, function (c, i) {
+      if (c.classList.contains('safe') || c.classList.contains('hit')) return;
+      setTimeout(function () { c.classList.add(g.mines.indexOf(i) > -1 ? 'mine' : 'dim'); }, 120 + (k++) * 40);
     });
+    delay = Math.min(900, 250 + k * 40);
     S.hist.unshift({ t: Date.now(), bet: G.bet, m: fl(m), p: fl(pay - G.bet) }); S.hist = S.hist.slice(0, 60); save();
     var gem = '<svg class="gem" aria-hidden="true"><use href="#gem"/></svg> ', r = $('m-res');
     r.className = 'res' + (win ? '' : ' lose');
     $('r-t').textContent = win ? (clear ? 'You Cleared The Mines' : 'You Cashed Out') : 'You Hit A Mine';
     $('r-p').innerHTML = win ? 'You Successfully Mined <b>' + k + '</b> Tiles And You Won ' + gem + '<b>' + f2(pay) + '</b>' : 'You Lost ' + gem + '<b>' + f2(G.bet) + '</b>';
-    r.hidden = false; beep(win ? 880 : 130, win ? .2 : .35);
+    setTimeout(function () { if (G === g) r.hidden = false; }, delay); beep(win ? 880 : 130, win ? .2 : .35);
     lock(false); ui(); bets();
   }
   function bets() {

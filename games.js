@@ -1,12 +1,12 @@
 /* Battles, Dice Duels, Blackjack, Upgrader. Client-side demo; balance shared via localStorage (KEY).
    Replace bal()/setBal() with your backend. */
 (function () {
-  var KEY = 'rollbet_demo_v2', doc = document, A = {}, V = {};
+  var KEY = 'rollbet_demo_v3', doc = document, A = {}, V = {};
   function q(s) { return doc.querySelector(s); }
   function st() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function fl(n) { return Math.floor(n * 100 + 1e-9) / 100; }
   function f2(n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  function bal() { var s = st(); return typeof s.bal === 'number' ? s.bal : 100000; }
+  function bal() { var s = st(); return typeof s.bal === 'number' ? s.bal : 500000; }
   function head() { var b = q('#bal-amt'); if (b) { var p = f2(bal()).split('.'); b.innerHTML = p[0] + '.<small>' + p[1] + '</small>'; } }
   function setBal(n) { var s = st(); s.bal = fl(Math.max(0, n)); s.hist = s.hist || []; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} head(); }
   function rf() { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; }
@@ -19,6 +19,7 @@
     var e = q('#toast'); if (!e) { doc.body.insertAdjacentHTML('beforeend', '<div id="toast" role="status"></div>'); e = q('#toast'); }
     e.textContent = t; e.className = 'show'; clearTimeout(toast.t); toast.t = setTimeout(function () { e.className = ''; }, 2400);
   }
+  function hf(n) { var p = f2(n).split('.'); return p[0] + '.<small>' + p[1] + '</small>'; }
   function sec(n) { return q('[data-view="' + n + '"]'); }
   function av(n, i, x) { return '<i class="pav ' + (x || '') + '" style="background:hsl(' + (i * 67 % 360) + ' 50% 34%)">' + esc(n[0]) + '</i>'; }
   function sw(on, act, k) { return '<span class="sw ' + (on ? 'on' : '') + '" role="switch" aria-checked="' + !!on + '" tabindex="0" data-act="' + act + '" data-k="' + (k || '') + '"></span>'; }
@@ -233,4 +234,5 @@
   doc.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button][data-act],[role=switch][data-act]')) { e.preventDefault(); e.target.click(); } });
   function route() { var p = location.hash.slice(1).split('/'); head(); if (V[p[0]]) V[p[0]](p[1]); }
   window.addEventListener('hashchange', route); route();
+  window.RB = { V: V, A: A, q: q, sec: sec, bal: bal, setBal: setBal, fl: fl, f2: f2, hf: hf, rf: rf, rnd: rnd, num: num, toast: toast, esc: esc, pc: pc, ic: ic, av: av, route: route, CS: CS, IT: IT };
 })();
