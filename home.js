@@ -12,6 +12,7 @@
   });
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-game]');
+    if (a && a.dataset.game === 'mines') { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); return; }
     if (a) {
       e.preventDefault(); menu.hidden = true; btn.setAttribute('aria-expanded', 'false');
       var img = a.querySelector('img');
@@ -20,4 +21,10 @@
   });
   document.getElementById('dlg-close').addEventListener('click', function () { dlg.close(); });
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  function route() {
+    var v = location.hash === '#mines' ? 'mines' : 'home';
+    document.querySelectorAll('[data-view]').forEach(function (s) { s.hidden = s.dataset.view !== v; });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route); route();
 })();

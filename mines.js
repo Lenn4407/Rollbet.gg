@@ -1,0 +1,113 @@
+/* Mines. Client-side demo: balance lives in localStorage. Hook real bets/balance into your backend where marked. */
+(function () {
+  var START_BALANCE = 1000, EDGE = 0.9, KEY = 'rollbet_demo';   // EDGE: payout factor (0.9 = same as the reference)
+  var $ = function (i) { return document.getElementById(i); };
+  var S = { bal: START_BALANCE, hist: [] }, G = null, muted = false, tab = 'all', ac;
+  try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s.bal === 'number') S = s; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function f2(n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function hf(n) { var p = f2(n).split('.'); return p[0] + '.<small>' + p[1] + '</small>'; }
+  function fl(n) { return Math.floor(n * 100 + 1e-9) / 100; }
+  function rnd(n) { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+  function beep(f, d) {
+    if (muted) return;
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.value = .05;
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch (e) {}
+  }
+  function cells() { return +$('m-grid').value * +$('m-grid').value; }
+  function raw(k, T, M) { var m = EDGE; for (var i = 0; i < k; i++) m *= (T - i) / (T - M - i); return m; }
+  function mx(m) { return (+m.toFixed(2)) + 'x'; }
+  function bet() { return fl(parseFloat($('m-bet').value.replace(/,/g, '')) || 0); }
+  function err(t) { $('m-err').textContent = t || ''; }
+  function fillMines() {
+    var T = cells(), sel = $('m-mines'), cur = Math.min(+sel.value || 1, T - 1), h = '';
+    for (var i = 1; i < T; i++) h += '<option' + (i === cur ? ' selected' : '') + '>' + i + '</option>';
+    sel.innerHTML = h;
+  }
+  function board() {
+    var n = +$('m-grid').value, el = $('m-cells'); el.style.setProperty('--n', n); el.innerHTML = '';
+    for (var i = 0; i < n * n; i++) { var c = document.createElement('button'); c.type = 'button'; c.className = 'cell'; c.dataset.i = i; c.setAttribute('aria-label', 'Tile ' + (i + 1)); el.appendChild(c); }
+  }
+  function lock(on) { ['m-bet', 'm-grid', 'm-mines'].forEach(function (i) { $(i).disabled = on; }); document.querySelectorAll('[data-a]').forEach(function (b) { b.disabled = on; }); }
+  function ui() {
+    $('bal-amt').innerHTML = hf(S.bal);
+    var playing = G && !G.over, T = playing ? G.T : cells(), M = playing ? G.M : +$('m-mines').value, k = playing ? G.open.length : 0, b = playing ? G.bet : bet();
+    var cash = k ? fl(b * raw(k, T, M)) : 0, nx = k < T - M ? fl(b * raw(k + 1, T, M)) : 0;
+    $('m-cash').innerHTML = '<span>' + f2(cash) + '</span><em>' + (k ? mx(raw(k, T, M)) : '0x') + '</em>';
+    $('m-next').innerHTML = '<span>' + f2(nx) + '</span><em>' + (k < T - M ? mx(raw(k + 1, T, M)) : '-') + '</em>';
+    $('m-go').textContent = playing ? 'Cash Out' : (G ? 'Mine Again' : 'Place Bet');
+    $('m-go').disabled = playing && !k;
+    $('m-random').disabled = !playing;
+  }
+  function start() {
+    var b = bet(); err('');
+    if (b <= 0) return err('Enter a bet amount.');
+    if (b > S.bal) return err('Not enough balance.');
+    S.bal = fl(S.bal - b); save();
+    var T = cells(), M = +$('m-mines').value, a = [], i;
+    for (i = 0; i < T; i++) a.push(i);
+    for (i = T - 1; i > 0; i--) { var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; }
+    G = { bet: b, T: T, M: M, mines: a.slice(0, M), open: [], over: false };
+    board(); $('m-res').hidden = true; lock(true); ui();
+  }
+  function pick(i) {
+    if (!G || G.over || G.open.indexOf(i) > -1) return;
+    var c = $('m-cells').children[i];
+    if (G.mines.indexOf(i) > -1) { c.classList.add('hit'); end(false); return; }
+    G.open.push(i); c.classList.add('safe'); beep(480 + G.open.length * 35, .08);
+    if (G.open.length === G.T - G.M) end(true, true); else ui();
+  }
+  function end(win, clear) {
+    G.over = true; var k = G.open.length, m = win ? raw(k, G.T, G.M) : 0, pay = win ? fl(G.bet * m) : 0;
+    if (win) S.bal = fl(S.bal + pay);
+    Array.prototype.forEach.call($('m-cells').children, function (c, i) {
+      if (G.mines.indexOf(i) > -1) c.classList.add('mine'); else if (!c.classList.contains('safe')) c.classList.add('dim');
+    });
+    S.hist.unshift({ t: Date.now(), bet: G.bet, m: fl(m), p: fl(pay - G.bet) }); S.hist = S.hist.slice(0, 60); save();
+    var gem = '<svg class="gem" aria-hidden="true"><use href="#gem"/></svg> ', r = $('m-res');
+    r.className = 'res' + (win ? '' : ' lose');
+    $('r-t').textContent = win ? (clear ? 'You Cleared The Mines' : 'You Cashed Out') : 'You Hit A Mine';
+    $('r-p').innerHTML = win ? 'You Successfully Mined <b>' + k + '</b> Tiles And You Won ' + gem + '<b>' + f2(pay) + '</b>' : 'You Lost ' + gem + '<b>' + f2(G.bet) + '</b>';
+    r.hidden = false; beep(win ? 880 : 130, win ? .2 : .35);
+    lock(false); ui(); bets();
+  }
+  function bets() {
+    var l = S.hist.filter(function (h) { return tab === 'big' ? h.bet >= 100 : tab === 'lucky' ? h.m >= 5 : true; });
+    var g = '<svg class="gem" aria-hidden="true"><use href="#gem"/></svg>';
+    $('m-rows').innerHTML = l.length ? l.slice(0, 15).map(function (h) {
+      var d = new Date(h.t);
+      return '<div class="r"><span class="g"><i class="mi"></i>Mines</span><span class="u"><i class="av-s"></i>Crazno</span><span>' + (d.getMonth() + 1) + '/' + d.getDate() + '/' + d.getFullYear() + ', ' + d.toLocaleTimeString('en-US') +
+        '</span><span class="gm">' + g + hf(h.bet) + '</span><span class="' + (h.m >= 2 ? 'win' : '') + '">' + h.m.toFixed(2) + 'x</span><span class="gm ' + (h.p >= 0 ? 'up' : 'dn') + '">' + g + (h.p >= 0 ? '+' : '-') + hf(Math.abs(h.p)) + '</span></div>';
+    }).join('') : '<div class="empty">No bets here yet. Play a round and it shows up.</div>';
+  }
+  $('m-cells').addEventListener('click', function (e) { var c = e.target.closest('.cell'); if (c) pick(+c.dataset.i); });
+  $('m-go').addEventListener('click', function () { if (G && !G.over) end(true, false); else start(); });
+  $('r-again').addEventListener('click', start);
+  $('m-random').addEventListener('click', function () {
+    var f = []; for (var i = 0; i < G.T; i++) if (G.open.indexOf(i) < 0) f.push(i);
+    if (f.length) pick(f[rnd(f.length)]);
+  });
+  document.querySelectorAll('[data-a]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = bet(), a = b.dataset.a; v = a === 'min' ? 0.1 : a === 'half' ? v / 2 : a === 'dbl' ? v * 2 : S.bal;
+      $('m-bet').value = Math.max(0, Math.min(fl(v), S.bal)).toFixed(2); err(''); ui();
+    });
+  });
+  $('m-bet').addEventListener('input', function () { err(''); ui(); });
+  $('m-grid').addEventListener('change', function () { fillMines(); G = null; board(); $('m-res').hidden = true; ui(); });
+  $('m-mines').addEventListener('change', ui);
+  $('m-mute').addEventListener('click', function () { muted = !muted; this.setAttribute('aria-pressed', muted); this.textContent = muted ? 'Unmute' : 'Mute'; });
+  $('m-fair').addEventListener('click', function () { $('fair-dlg').showModal(); });
+  [['sp-on', 0], ['sp-off', 1]].forEach(function (p) {
+    $(p[0]).addEventListener('click', function () {
+      document.body.classList.toggle('sp-off', !!p[1]); $('sp-on').classList.toggle('on', !p[1]); $('sp-off').classList.toggle('on', !!p[1]);
+    });
+  });
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      tab = b.dataset.t; document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); }); bets();
+    });
+  });
+  fillMines(); board(); ui(); bets();
+})();
