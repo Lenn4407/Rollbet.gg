@@ -23,43 +23,44 @@
   function back(h) { return '<a class="sm" href="' + h + '" aria-label="Back">&larr;</a>'; }
 
   /* ================= BATTLES ================= */
-  var CS = [['Underworld Case', 37520, 270], ['Doge Apocalypse', 36482, 140], ['Hat Heaven', 35039, 190], ["Layer's Of Gold", 25219, 35], ['Deadly Beasts', 24432, 350], ['Emerald City', 23739, 130], ['The Bucketeers', 19962, 280], ["Adurite's Mystery", 19956, 10], ['Elemental Horns', 19336, 200], ['Egg Festival', 17616, 310]];
+  var CS = [['Underworld Case', 37520, 270], ['Doge Apocalypse', 36482, 140], ['Hat Heaven', 35039, 190], ["Layer's Of Gold", 25219, 35], ['Deadly Beasts', 24432, 350], ['Emerald City', 23739, 130], ['The Bucketeers', 19862, 280], ["Adurite's Mystery", 19356, 10], ['Elemental Horns', 19336, 200], ['Egg Festival', 17616, 310], ['Sapphire Mystery', 15892, 125], ['Federation Of Lilac', 15144, 170], ['Tentacle Spectre', 14980, 225], ['Sinister Catalyst', 14120, 305], ['Masked Or Nat', 13750, 335]];
   var NP = { '1v1': 2, '1v1v1': 3, '1v1v1v1': 4, '2v2': 4 };
-  var B = { cases: [], mode: '1v1', cur: 0, term: 0, priv: 0, list: [], sort: 'date', q: '', dir: -1 };
+  var B = { cases: [], mode: '1v1', cur: 0, term: 0, priv: 0, list: [
+    {t:5,mode:'2v2',cost:1786.33,cases:[5,1,1,7,7,8,9],T:[420,398,455,381],win:[0,2],you:true,share:893.16},
+    {t:4,mode:'1v1',cost:1221.89,cases:[1],T:[0,0],win:[1],you:false,share:0},
+    {t:3,mode:'2v2',cost:347.32,cases:[5],T:[180,172,205,160],win:[0,1],you:true,share:173.66},
+    {t:2,mode:'1v1v1',cost:0,cases:[8],T:[0,0,0],win:[1],you:false,share:0},
+    {t:1,mode:'2v2',cost:525.80,cases:[0],T:[240,210,225,218],win:[2,3],you:false,share:0}
+  ], sort: 'date', q: '', dir: -1 };
   function chest(h) { return '<svg class="chest" viewBox="0 0 64 56" style="filter:hue-rotate(' + h + 'deg)"><path d="M6 24h52v26H6z" fill="#3a3f8f"/><path d="M6 24C6 8 58 8 58 24z" fill="#6a5fd0"/><path d="M6 24h52" stroke="#1de9b6" stroke-width="3"/><rect x="27" y="22" width="10" height="12" rx="2" fill="#ffd76a"/></svg>'; }
   function bcost() { return B.cases.reduce(function (a, i) { return a + CS[i][1]; }, 0); }
   function pav(n, c) { return '<i class="pav" style="background:hsl(' + (c * 67 % 360) + ' 55% 38%)">' + esc(n[0]) + '</i>'; }
+  function battleAvatar(label, cls) { return '<span class="b-avatar ' + (cls || '') + '">' + esc(label.charAt(0)) + '</span>'; }
+  function battleChest(i) { return '<span class="battle-chest" style="--h:' + (CS[i][2] || 0) + 'deg"><span></span></span>'; }
+  function replayBtn() { return '<button class="replay" type="button" aria-label="Replay"><span>◉</span> REPLAY</button>'; }
   V.battles = function (sub) {
     var s = sec('battles'), h = '';
+    document.body.classList.add('battle-screen');
     if (sub === 'create') {
-      h = '<div class="gh">' + back('#battles') + '<b class="t">&#9876; Battles Creation</b><span class="sp"></span><span class="lbl">Battle Cost</span>' + chip(bcost()) + '<button class="cta" data-act="bcreate">Create</button></div>' +
-        '<div class="gh"><label class="lbl">Mode <select id="b-mode">' + Object.keys(NP).map(function (m) { return '<option' + (m === B.mode ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></label><button class="sm on">Standard</button><button class="sm" disabled title="Coming soon">Group</button></div>' +
-        '<div class="pn slots">' + B.cases.map(function (i, k) { return '<div class="slot"><button class="x" data-act="rmcase" data-i="' + k + '" aria-label="Remove">&times;</button>' + CS[i][0] + '<br>' + chest(CS[i][2]) + '<br>' + chip(CS[i][1]) + '</div>'; }).join('') + '<div class="slot add" data-act="pick" role="button" tabindex="0" aria-label="Add case">+</div></div>' +
-        '<div class="gh tg"><button class="sm ' + (B.priv ? 'on' : '') + '" data-act="tg" data-k="priv">Private Battle</button><span class="sp"></span><button class="sm ' + (B.cur ? 'on' : '') + '" data-act="tg" data-k="cur" title="Lowest total wins">Cursed Mode</button><button class="sm ' + (B.term ? 'on' : '') + '" data-act="tg" data-k="term" title="Only the last case counts">Terminal Mode</button></div>';
+      h = '<div class="battle-top"><a class="battle-back" href="#battles" aria-label="Back">‹</a><b class="battle-title">⚔ BATTLES CREATION</b><span class="battle-sp"></span><span class="battle-meta">BATTLE COST</span><span class="battle-price">' + chip(bcost()) + '</span><button class="battle-create" data-act="bcreate">⚔ CREATE</button></div>' +
+        '<div class="creation-options"><label>MODE: <select id="b-mode">' + Object.keys(NP).map(function (m) { return '<option' + (m === B.mode ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></label><button class="mode-btn active">STANDARD</button><button class="mode-btn" disabled>GROUP</button><span class="battle-sp"></span><span>MIN. LEVEL <b>0</b></span><i class="tiny-toggle"></i><span>BATTLE FUNDING <b>0%</b></span><i class="tiny-toggle"></i></div>' +
+        '<div class="creation-canvas"><div class="creation-slot">' + (B.cases.length ? B.cases.map(function (i,k){ return '<div class="selected-case">' + battleChest(i) + '<b>' + CS[i][0] + '</b><span>' + f2(CS[i][1]) + '</span><button data-act="rmcase" data-i="'+k+'">×</button></div>'; }).join('') : '<button class="add-round" data-act="pick" aria-label="Add case">+</button>') + '</div></div>' +
+        '<div class="creation-bottom"><button class="bottom-toggle ' + (B.priv?'on':'') + '" data-act="tg" data-k="priv"><span class="switch"></span> PRIVATE BATTLE</button><span></span><button class="bottom-toggle ' + (B.cur?'on':'') + '" data-act="tg" data-k="cur">◉ CURSED MODE <i></i></button><button class="bottom-toggle ' + (B.term?'on':'') + '" data-act="tg" data-k="term">◉ TERMINAL MODE <i></i></button></div>';
     } else {
-      var l = B.list.slice().sort(function (a, b) { return B.sort === 'price' ? b.cost - a.cost : b.t - a.t; });
-      h = '<div class="gh"><b class="t">&#9876; Battles Lobby</b>' + chip(bal()) + '<span class="sp"></span><span class="lbl"><b style="color:#1de9b6">' + l.length + '</b> Battles</span><button class="sm" data-act="bsort">Sort by ' + (B.sort === 'date' ? 'Date' : 'Price') + '</button><a class="cta" href="#battles/create">Create</a></div><h4 class="sect">ALL BATTLES</h4>' +
-        (l.length ? l.map(function (b) {
-          var n = b.T.length, half = b.mode === '2v2' ? 2 : 1;
-          var pl = b.T.map(function (t, i) { return '<span class="pp' + (b.win.indexOf(i) > -1 ? ' w' : '') + '">' + pav(i ? 'Bot ' + i : 'You', i) + f2(t) + '</span>' + ((i + 1) % half === 0 && i < n - 1 ? '<span class="lbl">&#9876;</span>' : ''); }).join('');
-          return '<div class="brow"><span class="tag">' + b.mode + '</span>' + (b.cur ? '<span class="tag r">Cursed</span>' : '') + (b.term ? '<span class="tag">Terminal</span>' : '') + '<span class="pls">' + pl + '</span><span class="cs">' + b.cases.map(function (i) { return chest(CS[i][2]); }).join('') + '</span>' + chip(b.cost) +
-            '<span class="res ' + (b.you ? 'win' : 'lose') + '">' + (b.you ? 'You won ' + f2(b.share) : 'You lost') + '</span></div>';
-        }).join('') : '<div class="empty">No battles yet. Create one to start.</div>');
+      var l = B.list.slice().sort(function(a,b){ return B.sort === 'price' ? b.cost-a.cost : b.t-a.t; });
+      h = '<div class="battle-lobby-head"><b class="battle-title">⚔ BATTLES LOBBY</b><span class="lobby-balance">' + chip(bal()) + '</span><span class="battle-sp"></span><span class="battle-count"><b>' + l.length + '</b> BATTLES</span><button class="sort-date" data-act="bsort">SORT BY ' + (B.sort === 'date' ? 'DATE' : 'PRICE') + '</button><button class="sort-price" data-act="bsort">SORT BY PRICE</button><a class="battle-create" href="#battles/create">⚔ CREATE</a></div><div class="lobby-label">ALL BATTLES</div>' +
+      (l.length ? l.map(function(b,idx){ var n=b.T.length; var pl=b.T.map(function(t,i){return battleAvatar(i===0?'A':i===1?'C':'', i===0?'you':'') + (i<n-1?'<span class="versus">⚔</span>':'');}).join(''); return '<div class="lobby-row"><div class="row-mode ' + (b.mode==='1v1'?'red':'') + '">' + b.mode + '</div><div class="players">' + pl + '</div><div class="case-strip">' + b.cases.map(battleChest).join('') + '</div><div class="row-cost">' + chip(b.cost) + '</div>' + replayBtn() + '<button class="eye" aria-label="View">◉</button></div>'; }).join('') : '<div class="empty">No battles yet. Create one to start.</div>');
     }
     s.innerHTML = h;
   };
   function pickerGrid() {
-    var l = CS.map(function (c, i) { return i; }).filter(function (i) { return CS[i][0].toLowerCase().indexOf(B.q) > -1; }).sort(function (a, b) { return (CS[a][1] - CS[b][1]) * B.dir; });
-    q('#c-grid').innerHTML = l.map(function (i) { var n = B.cases.filter(function (x) { return x === i; }).length; return '<div class="ccard"><b>' + CS[i][0] + '</b>' + chip(CS[i][1]) + chest(CS[i][2]) + '<button class="sm ' + (n ? 'on' : '') + '" data-act="addcase" data-i="' + i + '">' + (n ? 'Added x' + n + ' (+)' : '+') + '</button></div>'; }).join('') || '<div class="empty">No cases found.</div>';
-    q('#c-cost').innerHTML = chip(bcost());
+    var l = CS.map(function(c,i){return i;}).filter(function(i){return CS[i][0].toLowerCase().indexOf(B.q)>-1;}).sort(function(a,b){return (CS[a][1]-CS[b][1])*B.dir;});
+    q('#c-grid').innerHTML = l.map(function(i){var n=B.cases.filter(function(x){return x===i;}).length;return '<div class="case-card"><b>'+CS[i][0]+'</b><span class="case-price">◉ '+f2(CS[i][1])+'</span>'+battleChest(i)+'<button class="case-add '+(n?'added':'')+'" data-act="addcase" data-i="'+i+'">'+(n?'Added x'+n+' (+)':'Add Case')+'</button></div>';}).join('') || '<div class="empty">No cases found.</div>';
+    q('#c-cost').innerHTML = '<span class="case-total">◉ ' + f2(bcost()) + '</span>';
   }
-  A.pick = function () {
-    if (!q('#case-dlg')) {
-      doc.body.insertAdjacentHTML('beforeend', '<dialog id="case-dlg" class="big"><div class="dh"><b class="t">&#9876; Battles Creation</b><input class="inp" id="c-q" placeholder="Search for cases..." aria-label="Search cases"><select id="c-sort"><option value="-1">Sort by: Highest</option><option value="1">Sort by: Lowest</option></select><button class="sm" data-act="pickdone" aria-label="Close">&times;</button></div><div class="cgrid" id="c-grid"></div><div class="df"><span class="lbl">TOTAL COST</span><span id="c-cost"></span><span class="sp"></span><button class="cta" data-act="pickdone">Create</button></div></dialog>');
-      q('#c-q').addEventListener('input', function () { B.q = this.value.toLowerCase(); pickerGrid(); });
-      q('#c-sort').addEventListener('change', function () { B.dir = +this.value; pickerGrid(); });
-    }
-    pickerGrid(); q('#case-dlg').showModal();
+  A.pick = function(){
+    if(!q('#case-dlg')){doc.body.insertAdjacentHTML('beforeend','<dialog id="case-dlg" class="battle-picker"><div class="picker-head"><b>⚔ BATTLES CREATION</b><input id="c-q" placeholder="SEARCH FOR CASES..." aria-label="Search for cases"><button class="range">◉ PRICE RANGE: <b>ALL</b>⌄</button><button class="sorter" id="c-sort-btn">⚱ SORT BY: <b>HIGHEST</b>⌄</button><button class="picker-close" data-act="pickdone">×</button></div><div class="cgrid" id="c-grid"></div><div class="picker-foot"><span>TOTAL COST</span><span id="c-cost"></span><button class="picker-create" data-act="pickdone">⚔ CREATE</button></div></dialog>');q('#c-q').addEventListener('input',function(){B.q=this.value.toLowerCase();pickerGrid();});q('#c-sort-btn').addEventListener('click',function(){B.dir=B.dir===-1?1:-1;this.innerHTML='⚱ SORT BY: <b>'+(B.dir===-1?'HIGHEST':'LOWEST')+'</b>⌄';pickerGrid();});}
+    pickerGrid();q('#case-dlg').showModal();
   };
   A.addcase = function (a) { B.cases.push(+a.dataset.i); pickerGrid(); };
   A.rmcase = function (a) { B.cases.splice(+a.dataset.i, 1); V.battles('create'); };
@@ -209,6 +210,6 @@
   /* ================= wiring ================= */
   doc.addEventListener('click', function (e) { var a = e.target.closest('[data-act]'); if (a && A[a.dataset.act]) A[a.dataset.act](a, e); });
   doc.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button][data-act]')) { e.preventDefault(); e.target.click(); } });
-  function route() { var p = location.hash.slice(1).split('/'); head(); if (V[p[0]]) V[p[0]](p[1]); }
+  function route() { var p = location.hash.slice(1).split('/'); head(); document.body.classList.toggle('battle-screen', p[0] === 'battles'); if (V[p[0]]) V[p[0]](p[1]); }
   window.addEventListener('hashchange', route); route();
 })();
