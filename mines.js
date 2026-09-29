@@ -1,9 +1,11 @@
 /* Mines. Client-side demo: balance lives in localStorage. Hook real bets/balance into your backend where marked. */
 (function () {
-  var START_BALANCE = 1000, EDGE = 0.9, KEY = 'rollbet_demo';   // EDGE: payout factor (0.9 = same as the reference)
+  var START_BALANCE = 100000, EDGE = 0.9, KEY = 'rollbet_demo_v2';   // EDGE: payout factor (0.9 = same as the reference)
   var $ = function (i) { return document.getElementById(i); };
   var S = { bal: START_BALANCE, hist: [] }, G = null, muted = false, tab = 'all', ac;
   try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s.bal === 'number') S = s; } catch (e) {}
+  S.hist = S.hist || [];
+  window.addEventListener('hashchange', function () { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s) S.bal = s.bal; } catch (e) {} ui(); });
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function f2(n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function hf(n) { var p = f2(n).split('.'); return p[0] + '.<small>' + p[1] + '</small>'; }

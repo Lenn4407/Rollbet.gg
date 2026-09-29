@@ -32,7 +32,7 @@
       <a class="logo" href="#top" aria-label="Rollbet"><span>R</span><img src="img/chip2.png" alt=""><span>LLBET</span></a>
       <div class="play">
         <button class="play-btn" id="play-btn" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="13" height="16" rx="2"/><path d="M17 5l4 1-3 15-1-.3z"/></svg><span>Play</span><svg class="caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5z"/></svg></button>
-        <div class="play-menu" id="play-menu" hidden><a href="#battles" data-game="battles">Battles</a><a href="#crossroad" data-game="crossroad">Crossroad</a><a href="#crash" data-game="crash">Crash</a><a href="#blackjack" data-game="blackjack">Blackjack</a><a href="#mines" data-game="mines">Mines</a><a href="#jackpot" data-game="jackpot">Jackpot</a><a href="#duels" data-game="duels">Duels</a><a href="#slide" data-game="slide">Slide</a><a href="#towers" data-game="towers">Towers</a><a href="#cases" data-game="cases">Cases</a></div>
+        <div class="play-menu" id="play-menu" hidden><a href="#battles" data-game="battles">Battles</a><a href="#crossroad" data-game="crossroad">Crossroad</a><a href="#crash" data-game="crash">Crash</a><a href="#blackjack" data-game="blackjack">Blackjack</a><a href="#mines" data-game="mines">Mines</a><a href="#jackpot" data-game="jackpot">Jackpot</a><a href="#duels" data-game="duels">Duels</a><a href="#upgrader" data-game="upgrader">Upgrader</a><a href="#towers" data-game="towers">Towers</a><a href="#cases" data-game="cases">Cases</a></div>
       </div>
     </div>
     <div class="bar-m">
@@ -67,7 +67,7 @@
 <a class="tile" href="#mines" data-game="mines" aria-label="Play Mines"><span class="art"><img src="img/g_mines.jpg" alt="Mines"></span><span class="name">Mines</span></a>
 <a class="tile" href="#jackpot" data-game="jackpot" aria-label="Play Jackpot"><span class="art"><img src="img/g_jackpot.jpg" alt="Jackpot"></span><span class="name">Jackpot</span></a>
 <a class="tile cut" href="#duels" data-game="duels" aria-label="Play Duels"><span class="art"><img src="img/g_duels.jpg" alt="Duels"></span><span class="name">Duels</span></a>
-<a class="tile cut" href="#slide" data-game="slide" aria-label="Play Slide"><span class="art"><img src="img/g_slide.jpg" alt="Slide"></span><span class="name">Slide</span></a>
+<a class="tile cut" href="#upgrader" data-game="upgrader" aria-label="Play Upgrader"><span class="art"><img src="img/g_slide.jpg" alt="Slide"></span><span class="name">Upgrader</span></a>
 <a class="tile cut" href="#towers" data-game="towers" aria-label="Play Towers"><span class="art"><img src="img/g_towers.jpg" alt="Towers"></span><span class="name">Towers</span></a>
 <a class="tile cut" href="#cases" data-game="cases" aria-label="Play Cases"><span class="art"><img src="img/g_cases.jpg" alt="Cases"></span><span class="name">Cases</span></a>
   </section>
@@ -95,6 +95,10 @@
     <div class="tbl"><div class="r head"><span>Game</span><span>User</span><span>Time</span><span>Bet amount</span><span>Multiplier</span><span>Payout</span></div><div id="m-rows"></div></div>
   </div>
 </section>
+<section class="home gm" data-view="battles" hidden aria-label="battles"></section>
+<section class="home gm" data-view="duels" hidden aria-label="duels"></section>
+<section class="home gm" data-view="blackjack" hidden aria-label="blackjack"></section>
+<section class="home gm" data-view="upgrader" hidden aria-label="upgrader"></section>
 <dialog id="fair-dlg"><h2>Fairness</h2><p>Mine positions are drawn with your browser's secure random generator when a round starts. For real-money play, move this to your server and publish a hashed seed before each round.</p><button type="button" class="btn primary" onclick="this.closest('dialog').close()">Close</button></dialog>
 <dialog id="game-dlg"><div class="dlg-art"><img alt=""></div><h2 id="dlg-title"></h2><p>This is where the game opens. Point this link at your game page in <code>index.html</code>.</p><button type="button" id="dlg-close" class="btn primary">Close</button></dialog>
 
@@ -140,4 +144,5 @@
 <script src="js/loader.js"></script>
 <script src="js/home.js"></script>
 <script src="js/mines.js"></script>
+<script src="js/games.js"></script>
 </body></html>
