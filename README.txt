@@ -12,4 +12,4 @@ Minimum loading time (ms): data-min-time="2500".
 Background only (no loader): keep the .site-bg block and the CSS, remove the
 #page-loader block and the script. Your content goes above it (z-index:-1).
 
-CHAT: js/chat.js. At the top, USER = {name, level, balance} (set level from your backend). Chat, Tip Rain and Join Rain need level 1 (MIN_LEVEL). It has no fake messages: push real ones with RollbetChat.addMessage(name, level, text).
+HOME: games are the <a data-game="..."> tiles in index-modular.html. Change each href to your real game page (and remove data-game to make it a normal link). js/home.js handles the Play menu and the placeholder popup.

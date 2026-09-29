@@ -26,30 +26,39 @@
 
 <!-- 3) SITE -->
 <header class="header">
-<div class="header-main">
-  <a class="logo" href="#top"><img src="img/chip2.png" alt=""><span>Rollbet</span></a>
-  <nav class="nav">
-    <a href="#top">Home</a><a href="#features">Features</a><a href="#about">About</a>
-    <a class="btn primary" href="#">Get started</a>
-  </nav>
-</div>
-  <div class="subnav">
-    <div class="sub-left">
-      <a class="soc" href="#" aria-label="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6c2-1.2 4-1.6 4-1.6l.4.8c1-.2 2.2-.2 3.2 0l.4-.8s2 .4 4 1.6c2 3 2.8 6.4 2.6 10-1.6 1.2-3.2 1.8-3.2 1.8l-.8-1.4c.5-.2 1-.5 1.4-.8-1.9.9-3.6 1-5.4 1s-3.5-.1-5.4-1c.4.3.9.6 1.4.8l-.8 1.4S4 17.2 2.4 16C2.2 12.4 3 9 5 6z"/><circle cx="9" cy="11.5" r="1.5" fill="#061a2e"/><circle cx="15" cy="11.5" r="1.5" fill="#061a2e"/></svg></a>
-      <a class="soc" href="#" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4.5"/><path d="M10 9l5 3-5 3z" fill="#061a2e"/></svg></a>
-      <a class="soc" href="#" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></a>
-      <a class="soc" href="#" aria-label="Twitch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v11l-4 4h-4l-3 3v-3H4z"/><path d="M10 7v4M15 7v4" stroke="#061a2e" stroke-width="1.8" stroke-linecap="round"/></svg></a>
-      <a class="lb" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="13" width="6" height="8" rx="1"/><rect x="9" y="9" width="6" height="12" rx="1"/><rect x="16" y="15" width="6" height="6" rx="1"/><path d="M12 1l1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 7.2 9.5 8.6l.6-2.8L8 3.9l2.8-.3z"/></svg><b>$0</b><span>Leaderboard</span></a>
+  <div class="bar">
+    <a class="logo" href="#top" aria-label="Rollbet"><span>R</span><img src="img/chip2.png" alt=""><span>LLBET</span></a>
+    <div class="play">
+      <button class="play-btn" id="play-btn" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="13" height="16" rx="2"/><path d="M17 5l4 1-3 15-1-.3z"/></svg><span>Play</span><svg class="caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5z"/></svg></button>
+      <div class="play-menu" id="play-menu" hidden><a href="#battles" data-game="battles">Battles</a><a href="#crossroad" data-game="crossroad">Crossroad</a><a href="#crash" data-game="crash">Crash</a><a href="#blackjack" data-game="blackjack">Blackjack</a><a href="#mines" data-game="mines">Mines</a><a href="#jackpot" data-game="jackpot">Jackpot</a><a href="#duels" data-game="duels">Duels</a><a href="#slide" data-game="slide">Slide</a><a href="#towers" data-game="towers">Towers</a><a href="#cases" data-game="cases">Cases</a></div>
     </div>
-    <div class="sub-right">
-      <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4z"/><path d="M10 9v6" stroke="#061a2e" stroke-width="1.6" stroke-dasharray="1.5 1.5"/></svg>Claim Codes</a>
-      <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Redeem Affiliate</a>
-      <a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="4" rx="1"/><rect x="4.5" y="13" width="15" height="8" rx="1"/><path d="M12 9v12" stroke="#061a2e" stroke-width="1.6"/><path d="M12 9C9 9 7.5 7.5 8.5 6s3.5 0 3.5 3c0-3 3-4.5 3.5-3S15 9 12 9z"/></svg>Your Rewards</a>
+    <a class="lb-card" href="#leaderboard" aria-label="Leaderboard $1,000.00"><img src="img/lb.png" alt="Leaderboard $1,000.00"></a>
+    <div class="bar-right">
+      <a class="wallet" href="#wallet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v5h-3a3 3 0 0 0 0 6h3v5H4z"/><path d="M21 10v4h-4a2 2 0 0 1 0-4z"/></svg>Wallet</a>
+      <a class="bal" href="#wallet"><svg class="gem" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"/><path class="facet" d="M2 9h20M9 3l-2 6 5 12 5-12-2-6"/></svg><b>0.<small>00</small></b><svg class="caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5z"/></svg></a>
+      <button class="bell" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0z"/></svg></button>
+      <a class="user" href="#profile"><img src="img/avatar.png" alt=""><span class="uname">Crazno <i>0</i></span><span class="xp"></span></a>
     </div>
   </div>
 </header>
 
-<main id="top"></main>
+<main id="top" class="home">
+  <a class="hero" href="#crossroad" data-game="crossroad" aria-label="Cock'a Doodle Dooo - See what's new"><img src="img/hero.jpg" alt="Cock'a Doodle Dooo. You request, we deliver. Crossroad is here, check it out!"></a>
+  <div class="all-games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="13" height="16" rx="2"/><path d="M17 5l4 1-3 15-1-.3z"/></svg>All Games</div>
+  <section class="games" aria-label="All games">
+<a class="tile big" href="#battles" data-game="battles" aria-label="Play Battles"><span class="art"><img src="img/g_battles.jpg" alt="Battles"></span><em class="badge hot">HOT</em></a>
+<a class="tile big" href="#crossroad" data-game="crossroad" aria-label="Play Crossroad"><span class="art"><img src="img/g_crossroad.jpg" alt="Crossroad"></span><em class="badge new">NEW</em></a>
+<a class="tile" href="#crash" data-game="crash" aria-label="Play Crash"><span class="art"><img src="img/g_crash.jpg" alt="Crash"></span></a>
+<a class="tile" href="#blackjack" data-game="blackjack" aria-label="Play Blackjack"><span class="art"><img src="img/g_blackjack.jpg" alt="Blackjack"></span></a>
+<a class="tile" href="#mines" data-game="mines" aria-label="Play Mines"><span class="art"><img src="img/g_mines.jpg" alt="Mines"></span></a>
+<a class="tile" href="#jackpot" data-game="jackpot" aria-label="Play Jackpot"><span class="art"><img src="img/g_jackpot.jpg" alt="Jackpot"></span></a>
+<a class="tile cut" href="#duels" data-game="duels" aria-label="Play Duels"><span class="art"><img src="img/g_duels.jpg" alt="Duels"></span></a>
+<a class="tile cut" href="#slide" data-game="slide" aria-label="Play Slide"><span class="art"><img src="img/g_slide.jpg" alt="Slide"></span></a>
+<a class="tile cut" href="#towers" data-game="towers" aria-label="Play Towers"><span class="art"><img src="img/g_towers.jpg" alt="Towers"></span></a>
+<a class="tile cut" href="#cases" data-game="cases" aria-label="Play Cases"><span class="art"><img src="img/g_cases.jpg" alt="Cases"></span></a>
+  </section>
+</main>
+<dialog id="game-dlg"><div class="dlg-art"><img alt=""></div><h2 id="dlg-title"></h2><p>This is where the game opens. Point this link at your game page in <code>index.html</code>.</p><button type="button" id="dlg-close" class="btn primary">Close</button></dialog>
 
 <footer class="footer">
   <div class="footer-inner">
@@ -90,28 +99,6 @@
   </div>
 </footer>
 
-<!-- 4) CHAT -->
-<aside id="chat" class="chat" aria-label="Chat">
-  <div class="chat-top">
-    <button class="rain-btn" id="rain-toggle" type="button"><span>Tip Rain</span><span class="bal"><svg class="gem" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"/><path class="facet" d="M2 9h20M9 3l-2 6 5 12 5-12-2-6"/></svg><b id="chat-balance">0.00</b></span><svg class="caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5z"/></svg></button>
-    <div class="online" title="Online"><i></i><span id="chat-online">1</span></div>
-  </div>
-  <div class="rain-pop" id="rain-pop" hidden>
-    <label>Rain amount<input id="rain-amount" type="number" min="0.01" step="0.01" value="10" inputmode="decimal"></label>
-    <button class="btn primary" id="rain-start" type="button">Start Rain</button>
-    <p class="rain-err" id="rain-err" role="alert"></p>
-  </div>
-  <div class="chat-feed" id="chat-feed" aria-live="polite"></div>
-  <div class="chat-lock" id="chat-lock" hidden>You need to be <b>level 1</b> to chat.</div>
-  <div class="emoji-pop" id="emoji-pop" hidden></div>
-  <form class="chat-input" id="chat-form" autocomplete="off">
-    <input id="chat-text" type="text" maxlength="200" placeholder="Message..." aria-label="Message">
-    <button type="button" class="ic" id="emoji-btn" aria-label="Emoji"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.3"/><circle cx="15" cy="10" r="1.3"/><path d="M8 14c1 2 2.4 3 4 3s3-1 4-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-    <button type="submit" class="ic send" id="chat-send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M3 11.5L21 3l-6.5 18-3.2-7.3z"/></svg></button>
-  </form>
-</aside>
-<button class="chat-toggle" id="chat-toggle" type="button" aria-label="Open chat"><svg viewBox="0 0 24 24"><path d="M3 4h18v13H9l-5 4v-4H3z"/></svg></button>
-
 <script src="js/loader.js"></script>
-<script src="js/chat.js"></script>
+<script src="js/home.js"></script>
 </body></html>

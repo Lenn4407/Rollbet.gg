@@ -1,0 +1,23 @@
+(function () {
+  var NAMES = {battles:'Battles',crossroad:'Crossroad',crash:'Crash',blackjack:'Blackjack',mines:'Mines',jackpot:'Jackpot',duels:'Duels',slide:'Slide',towers:'Towers',cases:'Cases'};
+  var dlg = document.getElementById('game-dlg'), btn = document.getElementById('play-btn'), menu = document.getElementById('play-menu');
+  function openGame(id, src) {
+    dlg.querySelector('img').src = src || '';
+    document.getElementById('dlg-title').textContent = NAMES[id] || id;
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden));
+  });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-game]');
+    if (a) {
+      e.preventDefault(); menu.hidden = true; btn.setAttribute('aria-expanded', 'false');
+      var img = a.querySelector('img');
+      openGame(a.dataset.game, img && img.src);
+    } else if (!menu.contains(e.target)) { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+  });
+  document.getElementById('dlg-close').addEventListener('click', function () { dlg.close(); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+})();
