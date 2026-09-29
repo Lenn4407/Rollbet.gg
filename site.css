@@ -328,3 +328,20 @@ svg.gem>*,svg.coin>*,svg.gem use,svg.coin use{display:none}
 .tb.safe{background:linear-gradient(180deg,#0f5a56,#0a3a45);border-color:#3ee8a8;box-shadow:0 0 14px rgba(29,233,182,.4);animation:pop .4s}.tb.bomb{background:#3a0f0f url(../img/mine.png) center/cover;border-color:rgba(255,90,70,.7);animation:reveal .35s}.tb.dimb{opacity:.55}
 .fld>span{display:flex;align-items:center;gap:4px}.fld>span:not(.amt) .gem{margin:0}
 [data-game=jackpot] .art img{object-position:30% center!important}
+
+/* crossroad sprites */
+.cv{position:absolute;left:50%;width:44px;height:97px;margin-left:-22px;background:no-repeat center/contain;pointer-events:none;filter:drop-shadow(0 6px 5px rgba(0,0,0,.55))}
+.cv0{background-image:url(../img/car0.png)}.cv1{background-image:url(../img/car1.png)}.cv2{background-image:url(../img/car2.png)}.cv3{background-image:url(../img/car3.png)}.cv4{background-image:url(../img/car4.png)}
+.cv.amb{top:-110px;z-index:1;animation:drv linear infinite}.cv.amb.up{animation-direction:reverse;transform:scaleY(-1)}
+@keyframes drv{from{top:-110px}to{top:calc(100% + 10px)}}
+.ln.past .amb{opacity:0;transition:opacity .5s}
+.cv.hit{top:-110px;z-index:3;animation:carp .7s linear forwards}
+.xroad{background:linear-gradient(180deg,#26303a,#1a222b)}.ln{background:linear-gradient(180deg,rgba(38,48,58,.9),rgba(24,32,40,.95))}.ln.past{background:linear-gradient(180deg,rgba(29,233,182,.16),rgba(24,32,40,.95))}
+.chk{width:60px;height:60px;margin-left:-30px;border-radius:0;box-shadow:none;background:url(../img/hen.png) 0 0/60px 360px no-repeat;filter:drop-shadow(0 6px 5px rgba(0,0,0,.5));transform:none;opacity:1}
+.chk::before,.chk::after{display:none}
+.chk.hop{animation:hop .35s,hopf .35s steps(4)}.chk.dead{background-position:0 -60px;transform:none;opacity:1}
+@keyframes hopf{from{background-position:0 -120px}to{background-position:0 -360px}}
+.xroad.shake{animation:shake .42s}
+
+.chk{width:50px;height:50px;margin-left:-25px;background-size:50px 300px}.chk.dead{background-position:0 -50px}.chk.hop{animation:hop .35s,hopf2 .35s steps(4)}
+@keyframes hopf2{from{background-position:0 -100px}to{background-position:0 -300px}}

@@ -151,40 +151,51 @@
   setInterval(jLoop, 80);
 
   /* ================= CROSSROAD ================= */
-  var X = { ph: 'idle', k: 0, bet: 0, n: 10, d: 'medium', amt: '100.00', res: '', bets: [] }, XP = { easy: .9, medium: .75, hard: .6 };
+  var X = { ph: 'idle', k: 0, at: 0, bet: 0, n: 10, d: 'medium', amt: '100.00', res: '', bets: [] }, XP = { easy: .9, medium: .75, hard: .6 };
   function xm(k) { return fl(0.95 / Math.pow(XP[X.d], k)); }
+  function xpos(k) { return (k ? k + .3 : .4) / (X.n + .8) * 100; }
+  function xamb() {
+    var o = '', dur = (3 + rf() * 2.6).toFixed(2), r = rf(), two = rf() < .5, up = rf() < .5, i;
+    for (i = 0; i < (two ? 2 : 1); i++) o += '<i class="cv cv' + rnd(5) + ' amb' + (up ? ' up' : '') + '" style="animation-duration:' + dur + 's;animation-delay:-' + ((r + i * .5) % 1 * dur).toFixed(2) + 's"></i>';
+    return o;
+  }
   function xPaint() {
     var lanes = q('#x-road').querySelectorAll('.ln'), i, ch = q('#x-ch');
     for (i = 1; i < lanes.length; i++) lanes[i].className = 'ln' + (X.k >= i ? ' past' : '');
-    ch.style.left = ((X.k + 0.4) / (X.n + 0.8) * 100 + (X.k ? 2 : 0)) + '%';
-    q('#x-msg').textContent = X.res; q('#x-go').textContent = X.ph === 'play' ? 'Go' : X.ph === 'over' ? 'Play Again' : 'Start';
+    ch.style.left = xpos(X.at) + '%';
+    q('#x-msg').textContent = X.res; q('#x-go').textContent = X.ph === 'play' ? 'Go' : X.ph === 'over' ? 'Play Again' : X.ph === 'hit' ? '...' : 'Start'; q('#x-go').disabled = X.ph === 'hit';
     q('#x-cash').disabled = !(X.ph === 'play' && X.k > 0); q('#x-cash').textContent = X.k > 0 && X.ph === 'play' ? 'Cash Out ' + f2(fl(X.bet * xm(X.k))) : 'Cash Out';
     q('#x-mu').textContent = X.k ? xm(X.k).toFixed(2) + 'x' : '0.00x'; q('#x-nx').textContent = X.k < X.n ? xm(X.k + 1).toFixed(2) + 'x' : '-';
-    q('#x-d').disabled = X.ph === 'play'; q('#x-amt').disabled = X.ph === 'play';
+    q('#x-d').disabled = q('#x-amt').disabled = X.ph === 'play' || X.ph === 'hit';
   }
   V.crossroad = function () {
-    var l = '', i; for (i = 1; i <= X.n; i++) l += '<div class="ln"><span class="mu">' + xm(i).toFixed(2) + 'x</span></div>';
-    sec('crossroad').innerHTML = '<div class="cr-wrap"><div class="m-panel">' + amtBox('x-amt', X.amt, 'xa') + '<label class="fld">Difficulty<select id="x-d">' + Object.keys(XP).map(function (d) { return '<option' + (d === X.d ? ' selected' : '') + ' value="' + d + '">' + d[0].toUpperCase() + d.slice(1) + '</option>'; }).join('') + '</select></label><div class="pair"><div class="fld">Multiplier<output class="box" id="x-mu"></output></div><div class="fld">Next lane<output class="box" id="x-nx"></output></div></div><button type="button" class="go" id="x-go" data-act="xgo">Start</button><button type="button" class="ghost" id="x-cash" data-act="xcash">Cash Out</button></div><div class="xroad" id="x-road"><div class="ln start"><span class="mu">Start</span></div>' + l + '<div class="chk" id="x-ch"></div><div class="xmsg" id="x-msg"></div></div><div class="m-bets" style="grid-column:1/-1"><div class="tabs"><button type="button" class="on">My Bets</button></div><div class="tbl">' + HEAD + '<div id="xr-rows"></div></div></div></div>';
-    xRows(); xPaint();
+    var l = '', i; for (i = 1; i <= X.n; i++) l += '<div class="ln"><span class="mu">' + xm(i).toFixed(2) + 'x</span>' + xamb() + '</div>';
+    sec('crossroad').innerHTML = '<div class="cr-wrap"><div class="m-panel">' + amtBox('x-amt', X.amt, 'xa') + '<label class="fld"><span>Difficulty</span><select id="x-d">' + Object.keys(XP).map(function (d) { return '<option' + (d === X.d ? ' selected' : '') + ' value="' + d + '">' + d[0].toUpperCase() + d.slice(1) + '</option>'; }).join('') + '</select></label><div class="pair"><div class="fld"><span>Multiplier</span><output class="box" id="x-mu"></output></div><div class="fld"><span>Next lane</span><output class="box" id="x-nx"></output></div></div><button type="button" class="go" id="x-go" data-act="xgo">Start</button><button type="button" class="ghost" id="x-cash" data-act="xcash">Cash Out</button></div><div class="xroad" id="x-road"><div class="ln start"><span class="mu">Start</span></div>' + l + '<div class="chk" id="x-ch"></div><div class="xmsg" id="x-msg"></div></div><div class="m-bets" style="grid-column:1/-1"><div class="tabs"><button type="button" class="on">My Bets</button></div><div class="tbl">' + HEAD + '<div id="xr-rows"></div></div></div></div>';
+    if (X.ph === 'play' || X.ph === 'hit') X.at = X.k; xRows(); xPaint();
   };
   function xRows() { var e = q('#xr-rows'); if (e) e.innerHTML = X.bets.length ? X.bets.slice(0, 8).map(function (r) { return row('Crossroad', r.t, r.bet, r.m, r.p); }).join('') : '<div class="empty">No bets yet.</div>'; }
-  doc_change();
-  function doc_change() { document.addEventListener('change', function (e) { if (e.target.id === 'x-d') { X.d = e.target.value; V.crossroad(); } }); }
+  document.addEventListener('change', function (e) { if (e.target.id === 'x-d') { X.d = e.target.value; X.amt = q('#x-amt').value; V.crossroad(); } });
   A.xa = function (a) { setAmt('x-amt', a.dataset.a); X.amt = q('#x-amt').value; };
   function xEnd(win) {
     var m = win ? xm(X.k) : 0, pay = win ? fl(X.bet * m) : 0; X.ph = 'over'; if (win) setBal(bal() + pay);
     X.bets.unshift({ t: Date.now(), bet: X.bet, m: m, p: fl(pay - X.bet) }); X.res = win ? 'You won ' + f2(pay) + ' (' + m.toFixed(2) + 'x)' : 'A car got you!'; xRows();
   }
   A.xgo = function () {
+    var ch = q('#x-ch'), road = q('#x-road');
     if (X.ph !== 'play') {
       var b = num(q('#x-amt').value); if (b <= 0) return toast('Enter a bet amount.'); if (b > bal()) return toast('Not enough balance.');
-      setBal(bal() - b); X.bet = b; X.amt = q('#x-amt').value; X.ph = 'play'; X.k = 0; X.res = ''; q('#x-road').querySelectorAll('.car').forEach(function (c) { c.remove(); }); q('#x-ch').className = 'chk'; xPaint(); return;
+      setBal(bal() - b); X.bet = b; X.amt = q('#x-amt').value; X.ph = 'play'; X.k = 0; X.at = 0; X.res = '';
+      Array.prototype.forEach.call(road.querySelectorAll('.hit'), function (c) { c.remove(); }); ch.className = 'chk'; xPaint(); return;
     }
-    var ch = q('#x-ch'), lane = X.k + 1, safe = rf() < XP[X.d];
+    var lane = X.k + 1, safe = rf() < XP[X.d];
     ch.classList.remove('hop'); void ch.offsetWidth; ch.classList.add('hop');
-    if (safe) { X.k++; xPaint(); if (X.k === X.n) { xEnd(true); xPaint(); } return; }
-    X.k = lane; X.ph = 'over'; xPaint(); var ln = q('#x-road').querySelectorAll('.ln')[lane]; ln.insertAdjacentHTML('beforeend', '<i class="car"></i>');
-    setTimeout(function () { ch.classList.add('dead'); X.k = lane - 1; xEnd(false); xPaint(); X.k = lane; q('#x-road').querySelectorAll('.ln')[lane].className = 'ln'; }, 380);
+    if (safe) { X.k++; X.at = X.k; xPaint(); if (X.k === X.n) { xEnd(true); xPaint(); } return; }
+    X.ph = 'hit'; X.at = lane; xPaint();
+    road.querySelectorAll('.ln')[lane].insertAdjacentHTML('beforeend', '<i class="cv cv' + rnd(5) + ' hit"></i>');
+    setTimeout(function () {
+      ch.classList.remove('hop'); ch.classList.add('dead'); road.classList.add('shake'); setTimeout(function () { road.classList.remove('shake'); }, 420);
+      xEnd(false); xPaint();
+    }, 560);
   };
   A.xcash = function () { if (X.ph === 'play' && X.k > 0) { xEnd(true); xPaint(); } };
 
