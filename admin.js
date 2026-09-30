@@ -69,7 +69,7 @@
       fld('Upgrader Max Win Chance %', 'number', 'upgraderEdge', c.get('upgraderEdge', 95), '1', '99', '1') +
       fld('Start Balance for New Users', 'number', 'startBalance', c.get('startBalance', 500000), '0', '', '1') +
       '<div class="lbl3" style="margin-top:18px">Google Sign-In</div>' +
-      fld('Google OAuth Client ID', 'text', 'login.googleClientId', c.get('login.googleClientId', '')) +
+      fld('Google OAuth Client ID', 'text', 'login.googleClientId', c.get('login.googleClientId', '') || '705243803455-6gu9hg1lg5dclev6alje2aerdasltsja.apps.googleusercontent.com') +
       '<div style="margin-top:18px;display:flex;gap:10px">' +
         '<button class="go2" id="ad-save">Save Settings</button>' +
         '<button class="dk" id="ad-reset" style="color:#ff9d8f">Factory Reset</button>' +

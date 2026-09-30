@@ -73,7 +73,7 @@
   };
   var gRendered = false;
   function renderGoogle() {
-    var box = document.getElementById('g-btn'), note = document.getElementById('g-note'), cid = RBCFG.get('login.googleClientId', '');
+    var box = document.getElementById('g-btn'), note = document.getElementById('g-note'), cid = RBCFG.get('login.googleClientId', '') || '705243803455-6gu9hg1lg5dclev6alje2aerdasltsja.apps.googleusercontent.com';
     if (!box) return;
     if (!cid) { box.innerHTML = ''; note.textContent = 'Google sign-in needs a Client ID — an admin can add one in the Admin Panel under Settings.'; return; }
     note.textContent = '';

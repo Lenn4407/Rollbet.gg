@@ -688,7 +688,7 @@ dialog.lg h2{margin:0 0 6px;font-size:22px}.sub{font-size:13px;color:#7f97ad;mar
   };
   var gRendered = false;
   function renderGoogle() {
-    var box = document.getElementById('g-btn'), note = document.getElementById('g-note'), cid = RBCFG.get('login.googleClientId', '');
+    var box = document.getElementById('g-btn'), note = document.getElementById('g-note'), cid = RBCFG.get('login.googleClientId', '') || '705243803455-6gu9hg1lg5dclev6alje2aerdasltsja.apps.googleusercontent.com';
     if (!box) return;
     if (!cid) { box.innerHTML = ''; note.textContent = 'Google sign-in needs a Client ID — an admin can add one in the Admin Panel under Settings.'; return; }
     note.textContent = '';
@@ -1517,7 +1517,7 @@ dialog.lg h2{margin:0 0 6px;font-size:22px}.sub{font-size:13px;color:#7f97ad;mar
       fld('Upgrader Max Win Chance %', 'number', 'upgraderEdge', c.get('upgraderEdge', 95), '1', '99', '1') +
       fld('Start Balance for New Users', 'number', 'startBalance', c.get('startBalance', 500000), '0', '', '1') +
       '<div class="lbl3" style="margin-top:18px">Google Sign-In</div>' +
-      fld('Google OAuth Client ID', 'text', 'login.googleClientId', c.get('login.googleClientId', '')) +
+      fld('Google OAuth Client ID', 'text', 'login.googleClientId', c.get('login.googleClientId', '') || '705243803455-6gu9hg1lg5dclev6alje2aerdasltsja.apps.googleusercontent.com') +
       '<div style="margin-top:18px;display:flex;gap:10px">' +
         '<button class="go2" id="ad-save">Save Settings</button>' +
         '<button class="dk" id="ad-reset" style="color:#ff9d8f">Factory Reset</button>' +
