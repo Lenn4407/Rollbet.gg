@@ -19,7 +19,7 @@
     games: { battles: 1, crossroad: 1, crash: 1, blackjack: 1, mines: 1, jackpot: 1, duels: 1, upgrader: 1, towers: 1, cases: 1 },
     cases: [['Underworld Case', 37520, 'ch0'], ['Doge Apocalypse', 36482, 'ch1'], ['Hat Heaven', 35039, 'ch2'], ["Layer's Of Gold", 25219, 'ch3'], ['Deadly Beasts', 24432, 'ch4'], ['Emerald City', 23739, 'ch5'], ['The Bucketeers', 19962, 'ch6'], ["Adurite's Mystery", 19956, 'ch7'], ['Elemental Horns', 19336, 'ch8'], ['Egg Festival', 17616, 'ch9']],
     items: [['Doge Santa', 40000, 'im0'], ['Spec Zeta Biograft Energy Sword', 40000, 'im1'], ['Undead Prince Robot', 40000, 'im2'], ['Monstars Visor', 40000, 'im3'], ['General Protection Fault', 40000, 'im4'], ['Knight of the Violet Abyss', 40000, 'im5'], ['Sapphire Starstone of the Federation', 40000, 'im6'], ['Crybaby', 40000, 'im7'], ['Metal Horus', 40000, 'im8'], ['Glaurung the Greedy', 40000, 'im9'], ["Rock N' Roll Necktie", 40000, 'im10'], ['Platinum and Sapphire Circle of..', 39609, 'im11'], ['Enchanted Ruler', 38617, 'im12'], ['Dr. Shamrock', 38000, 'im13']],
-    login: { googleClientId: '' }
+    login: { googleClientId: '705243803455-6gu9hg1lg5dclev6alje2aerdasltsja.apps.googleusercontent.com' }
   };
   function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); return s && typeof s === 'object' ? s : {}; } catch (e) { return {}; } }
   function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
