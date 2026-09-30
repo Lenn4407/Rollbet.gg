@@ -1,0 +1,138 @@
+/* Accounts + admin gate. Client-side demo: users, session and the bet log all live in this
+   browser's localStorage. Google login decodes the identity token in the browser for demo
+   purposes only — a real deployment must verify it on a server before trusting it. */
+(function () {
+  var UK = 'rollbet_users_v1', SK = 'rollbet_session_v1', BK = 'rollbet_betlog_v1';
+  function rj(k, fb) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? fb : v; } catch (e) { return fb; } }
+  function wj(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function users() { return rj(UK, {}); }
+  function saveUsers(u) { wj(UK, u); }
+  function fl(n) { return Math.floor(n * 100 + 1e-9) / 100; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function ini(s) { return (s || '?').trim().slice(0, 2).toUpperCase(); }
+  function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'player'; }
+
+  function current() { var u = users(), id = localStorage.getItem(SK); return (id && u[id]) || null; }
+  function isAdmin() { var u = current(); return !!(u && u.admin && !u.banned); }
+
+  function avatarHTML(u, size) {
+    size = size || 30;
+    if (u && u.avatar) return '<img src="' + u.avatar + '" alt="" style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover">';
+    var h = u ? (u.name || '?').charCodeAt(0) * 47 % 360 : 200;
+    return '<i style="display:grid;place-items:center;width:' + size + 'px;height:' + size + 'px;border-radius:50%;background:hsl(' + h + ' 45% 30%);color:hsl(' + h + ' 70% 82%);font:800 ' + Math.round(size * .4) + 'px \'Exo 2\',sans-serif">' + esc(ini(u ? u.name : '?')) + '</i>';
+  }
+
+  function login(p) {
+    var u = users(), ex = u[p.id];
+    var rec = ex ? { id: ex.id, name: p.name || ex.name, email: p.email || ex.email, avatar: p.avatar || ex.avatar, provider: ex.provider, admin: ex.admin, banned: ex.banned, bal: ex.bal, createdAt: ex.createdAt }
+      : { id: p.id, name: p.name, email: p.email || '', avatar: p.avatar || '', provider: p.provider, admin: Object.keys(u).length === 0, banned: false, bal: (window.RBCFG ? RBCFG.get('startBalance', 500000) : 500000), createdAt: Date.now() };
+    u[rec.id] = rec; saveUsers(u); localStorage.setItem(SK, rec.id);
+    refresh(); closeLogin();
+    if (rec.banned) { toast('This account has been suspended.'); return rec; }
+    toast('Welcome, ' + rec.name + (rec.admin ? ' (admin)' : '') + '!');
+    if (pending) { location.hash = '#' + pending; pending = null; } else if (window.RB) RB.route();
+    return rec;
+  }
+  function logout() { localStorage.removeItem(SK); refresh(); toast('Logged out.'); location.hash = ''; if (window.RB) RB.route(); }
+  function bal() { var u = current(); return u ? u.bal : 0; }
+  function setBal(n) { var u = current(); if (!u) return; var us = users(); us[u.id].bal = fl(Math.max(0, n)); saveUsers(us); refresh(); }
+  function setUserBal(id, n) { var us = users(); if (!us[id]) return; us[id].bal = fl(Math.max(0, n)); saveUsers(us); if (current() && current().id === id) refresh(); }
+  function setAdmin(id, on) { var us = users(); if (us[id]) { us[id].admin = !!on; saveUsers(us); } }
+  function setBanned(id, on) { var us = users(); if (us[id]) { us[id].banned = !!on; saveUsers(us); } }
+  function deleteUser(id) { var us = users(); delete us[id]; saveUsers(us); if (current() && current().id === id) logout(); }
+
+  function record(game, bet, mult, payout) {
+    var u = current(); if (!u) return;
+    var log = rj(BK, []); log.unshift({ t: Date.now(), uid: u.id, name: u.name, game: game, bet: fl(bet), mult: fl(mult), payout: fl(payout) });
+    if (log.length > 500) log.length = 500; wj(BK, log);
+  }
+  function betlog() { return rj(BK, []); }
+  function clearBetLog() { wj(BK, []); }
+  function resetAll() { localStorage.removeItem(UK); localStorage.removeItem(SK); localStorage.removeItem(BK); refresh(); toast('All account data cleared.'); location.hash = ''; if (window.RB) RB.route(); }
+
+  function toast(t) {
+    var e = document.getElementById('toast'); if (!e) { document.body.insertAdjacentHTML('beforeend', '<div id="toast" role="status"></div>'); e = document.getElementById('toast'); }
+    e.textContent = t; e.className = 'show'; clearTimeout(toast.t); toast.t = setTimeout(function () { e.className = ''; }, 2400);
+  }
+
+  var pending = null;
+  function openLogin(target) {
+    pending = target || null;
+    var dlg = document.getElementById('login-dlg'); if (!dlg) return;
+    renderGoogle();
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+  function closeLogin() { var dlg = document.getElementById('login-dlg'); if (dlg && dlg.open) dlg.close(); }
+
+  function b64url(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return decodeURIComponent(atob(s).split('').map(function (c) { return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2); }).join('')); }
+  window.__onGoogleLogin = function (resp) {
+    try {
+      var payload = JSON.parse(b64url(resp.credential.split('.')[1]));
+      login({ id: 'g_' + payload.sub, name: payload.name || payload.email, email: payload.email, avatar: payload.picture, provider: 'google' });
+    } catch (e) { toast('Google sign-in failed. Please try again.'); }
+  };
+  var gRendered = false;
+  function renderGoogle() {
+    var box = document.getElementById('g-btn'), note = document.getElementById('g-note'), cid = RBCFG.get('login.googleClientId', '');
+    if (!box) return;
+    if (!cid) { box.innerHTML = ''; note.textContent = 'Google sign-in needs a Client ID — an admin can add one in the Admin Panel under Settings.'; return; }
+    note.textContent = '';
+    if (!window.google || !google.accounts || !google.accounts.id) { box.innerHTML = '<div class="sub" style="text-align:center">Loading Google Sign-In…</div>'; return; }
+    if (!gRendered || renderGoogle.cid !== cid) {
+      google.accounts.id.initialize({ client_id: cid, callback: window.__onGoogleLogin });
+      box.innerHTML = ''; google.accounts.id.renderButton(box, { theme: 'filled_black', size: 'large', shape: 'pill', width: 280 });
+      gRendered = true; renderGoogle.cid = cid;
+    }
+  }
+
+  function refresh() {
+    var u = current(), acct = document.getElementById('acct'); if (!acct) return;
+    var bb = document.getElementById('bal-amt'); if (bb) { var p = fl(bal()).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).split('.'); bb.innerHTML = p[0] + '.<small>' + p[1] + '</small>'; }
+    if (!u) {
+      acct.innerHTML = '<button type="button" class="loginbtn" id="acct-open">Log In</button>';
+      document.getElementById('acct-open').addEventListener('click', function () { openLogin(); });
+    } else {
+      acct.innerHTML = '<div class="acctwrap"><button type="button" class="user" id="acct-open" aria-haspopup="true" aria-expanded="false">' + avatarHTML(u, 32) + '<span class="uname">' + esc(u.name) + (u.admin ? ' <i>admin</i>' : '') + '</span></button><div class="acctmenu" id="acct-menu" hidden>' +
+        '<div class="am-h">' + avatarHTML(u, 38) + '<div><b>' + esc(u.name) + '</b><small>' + esc(u.provider === 'google' ? u.email : 'Demo account') + '</small></div></div>' +
+        (u.admin ? '<a href="#admin">&#9881; Admin Panel</a>' : '') + '<button type="button" id="acct-logout">&#8630; Log Out</button></div></div>';
+      document.getElementById('acct-open').addEventListener('click', function (e) { e.stopPropagation(); var m = document.getElementById('acct-menu'); m.hidden = !m.hidden; this.setAttribute('aria-expanded', String(!m.hidden)); });
+      document.getElementById('acct-logout').addEventListener('click', logout);
+    }
+    var ann = document.getElementById('announce'), txt = RBCFG.get('announcement', '');
+    if (ann) { ann.hidden = !txt; ann.textContent = txt; }
+    var mo = document.getElementById('maint-ov'), mm = document.getElementById('maint-msg');
+    if (mo) mo.hidden = !(RBCFG.get('maintenance', false) && !isAdmin());
+    if (mm) mm.textContent = RBCFG.get('maintenanceMsg', '');
+  }
+  document.addEventListener('click', function (e) { var m = document.getElementById('acct-menu'); if (m && !m.hidden && !e.target.closest('.acctwrap')) m.hidden = true; });
+
+  var GAMES = ['battles', 'crossroad', 'crash', 'blackjack', 'mines', 'jackpot', 'duels', 'upgrader', 'towers', 'cases'];
+  function guard() {
+    var v = location.hash.slice(1).split('/')[0] || 'home';
+    if (v === 'admin') { if (!isAdmin()) { toast('Admin access only.'); location.hash = ''; } return; }
+    if (GAMES.indexOf(v) === -1) return;
+    var u = current();
+    if (!u) { openLogin(v); location.hash = ''; return; }
+    if (u.banned) { toast('Your account has been suspended.'); location.hash = ''; return; }
+    if (!RBCFG.get('games.' + v, 1)) { toast('This game is temporarily disabled.'); location.hash = ''; return; }
+    if (RBCFG.get('maintenance', false) && !u.admin) { location.hash = ''; return; }
+  }
+  window.addEventListener('hashchange', guard);
+
+  function init() {
+    document.querySelectorAll('#login-dlg [data-close]').forEach(function (b) { b.addEventListener('click', closeLogin); });
+    var dlg = document.getElementById('login-dlg'); if (dlg) dlg.addEventListener('click', function (e) { if (e.target === dlg) closeLogin(); });
+    guard(); refresh();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  window.addEventListener('gsi-ready', renderGoogle);
+
+  window.RBAuth = {
+    users: function () { var u = users(); return Object.keys(u).map(function (k) { return u[k]; }).sort(function (a, b) { return b.createdAt - a.createdAt; }); },
+    current: current, isAdmin: isAdmin, avatarHTML: avatarHTML,
+    login: login, logout: logout, bal: bal, setBal: setBal,
+    setUserBal: setUserBal, setAdmin: setAdmin, setBanned: setBanned, deleteUser: deleteUser,
+    record: record, betlog: betlog, clearBetLog: clearBetLog, resetAll: resetAll,
+    openLogin: openLogin, closeLogin: closeLogin, refresh: refresh, toast: toast, esc: esc, ini: ini
+  };
+})();

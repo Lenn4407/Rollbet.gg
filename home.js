@@ -28,4 +28,12 @@
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route); route();
+  function applyFlags() {
+    if (!window.RBCFG) return;
+    document.querySelectorAll('[data-game]').forEach(function (a) {
+      var on = !!RBCFG.get('games.' + a.dataset.game, 1);
+      a.classList.toggle('off', !on); a.title = on ? '' : 'Temporarily disabled';
+    });
+  }
+  window.RBApplyFlags = applyFlags; applyFlags();
 })();

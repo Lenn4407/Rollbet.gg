@@ -1,12 +1,12 @@
-/* Mines. Client-side demo: balance lives in localStorage. Hook real bets/balance into your backend where marked. */
 (function () {
-  var START_BALANCE = 500000, EDGE = 0.9, KEY = 'rollbet_demo_v3';   // EDGE: payout factor (0.9 = same as the reference)
+  var HK = 'rollbet_mines_hist_v1';
   var $ = function (i) { return document.getElementById(i); };
-  var S = { bal: START_BALANCE, hist: [] }, G = null, muted = false, tab = 'all', ac;
-  try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s.bal === 'number') S = s; } catch (e) {}
-  S.hist = S.hist || [];
-  window.addEventListener('hashchange', function () { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s) S.bal = s.bal; } catch (e) {} ui(); });
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function bal() { return window.RBAuth ? RBAuth.bal() : 0; }
+  function setBal(n) { if (window.RBAuth) RBAuth.setBal(n); }
+  function EDGE_() { return window.RBCFG ? RBCFG.get('minesEdge', 0.9) : 0.9; }
+  var S = { hist: [] }, G = null, muted = false, tab = 'all', ac;
+  try { var _h = JSON.parse(localStorage.getItem(HK)); if (Array.isArray(_h)) S.hist = _h; } catch (e) {}
+  function save() { try { localStorage.setItem(HK, JSON.stringify(S.hist)); } catch (e) {} }
   function f2(n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function hf(n) { var p = f2(n).split('.'); return p[0] + '.<small>' + p[1] + '</small>'; }
   function fl(n) { return Math.floor(n * 100 + 1e-9) / 100; }
@@ -18,7 +18,7 @@
       o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch (e) {}
   }
   function cells() { return +$('m-grid').value * +$('m-grid').value; }
-  function raw(k, T, M) { var m = EDGE; for (var i = 0; i < k; i++) m *= (T - i) / (T - M - i); return m; }
+  function raw(k, T, M) { var m = EDGE_(); for (var i = 0; i < k; i++) m *= (T - i) / (T - M - i); return m; }
   function mx(m) { return (+m.toFixed(2)) + 'x'; }
   function bet() { return fl(parseFloat($('m-bet').value.replace(/,/g, '')) || 0); }
   function err(t) { $('m-err').textContent = t || ''; }
@@ -26,6 +26,21 @@
     var T = cells(), sel = $('m-mines'), cur = Math.min(+sel.value || 1, T - 1), h = '';
     for (var i = 1; i < T; i++) h += '<option' + (i === cur ? ' selected' : '') + '>' + i + '</option>';
     sel.innerHTML = h;
+  }
+  function board() {
+    var n = +$('m-grid').value, el = $('m-cells'); el.style.setProperty('--n', n); el.innerHTML = '';
+    for (var i = 0; i < n * n; i++) { var c = document.createElement('button'); c.type = 'button'; c.className = 'cell'; c.dataset.i = i; c.setAttribute('aria-label', 'Tile ' + (i + 1)); el.appendChild(c); }
+  }
+  function lock(on) { ['m-bet', 'm-grid', 'm-mines'].forEach(function (i) { $(i).disabled = on; }); document.querySelectorAll('[data-a]').forEach(function (b) { b.disabled = on; }); }
+  function ui() {
+    if (window.RBAuth) RBAuth.refresh();
+    var playing = G && !G.over, T = playing ? G.T : cells(), M = playing ? G.M : +$('m-mines').value, k = playing ? G.open.length : 0, b = playing ? G.bet : bet();
+    var cash = k ? fl(b * raw(k, T, M)) : 0, nx = k < T - M ? fl(b * raw(k + 1, T, M)) : 0;
+    $('m-cash').innerHTML = '<span>' + f2(cash) + '</span><em>' + (k ? mx(raw(k, T, M)) : '0x') + '</em>';
+    $('m-next').innerHTML = '<span>' + f2(nx) + '</span><em>' + (k < T - M ? mx(raw(k + 1, T, M)) : '-') + '</em>';
+    $('m-go').textContent = playing ? 'Cash Out' : (G ? 'Mine Again' : 'Place Bet');
+    $('m-go').disabled = playing && !k;
+    $('m-random').disabled = !playing;
   }
   function burst(c, cls) {
     for (var i = 0; i < 9; i++) {
@@ -38,26 +53,11 @@
     var b = document.querySelector('.m-board'); b.classList.remove('shake', 'flash'); void b.offsetWidth; b.classList.add('shake', 'flash');
     setTimeout(function () { b.classList.remove('shake', 'flash'); }, 700);
   }
-  function board() {
-    var n = +$('m-grid').value, el = $('m-cells'); el.style.setProperty('--n', n); el.innerHTML = '';
-    for (var i = 0; i < n * n; i++) { var c = document.createElement('button'); c.type = 'button'; c.className = 'cell'; c.dataset.i = i; c.setAttribute('aria-label', 'Tile ' + (i + 1)); el.appendChild(c); }
-  }
-  function lock(on) { ['m-bet', 'm-grid', 'm-mines'].forEach(function (i) { $(i).disabled = on; }); document.querySelectorAll('[data-a]').forEach(function (b) { b.disabled = on; }); }
-  function ui() {
-    $('bal-amt').innerHTML = hf(S.bal);
-    var playing = G && !G.over, T = playing ? G.T : cells(), M = playing ? G.M : +$('m-mines').value, k = playing ? G.open.length : 0, b = playing ? G.bet : bet();
-    var cash = k ? fl(b * raw(k, T, M)) : 0, nx = k < T - M ? fl(b * raw(k + 1, T, M)) : 0;
-    $('m-cash').innerHTML = '<span>' + f2(cash) + '</span><em>' + (k ? mx(raw(k, T, M)) : '0x') + '</em>';
-    $('m-next').innerHTML = '<span>' + f2(nx) + '</span><em>' + (k < T - M ? mx(raw(k + 1, T, M)) : '-') + '</em>';
-    $('m-go').textContent = playing ? 'Cash Out' : (G ? 'Mine Again' : 'Place Bet');
-    $('m-go').disabled = playing && !k;
-    $('m-random').disabled = !playing;
-  }
   function start() {
     var b = bet(); err('');
     if (b <= 0) return err('Enter a bet amount.');
-    if (b > S.bal) return err('Not enough balance.');
-    S.bal = fl(S.bal - b); save();
+    if (b > bal()) return err('Not enough balance.');
+    setBal(bal() - b);
     var T = cells(), M = +$('m-mines').value, a = [], i;
     for (i = 0; i < T; i++) a.push(i);
     for (i = T - 1; i > 0; i--) { var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; }
@@ -73,19 +73,23 @@
   }
   function end(win, clear) {
     G.over = true; var k = G.open.length, m = win ? raw(k, G.T, G.M) : 0, pay = win ? fl(G.bet * m) : 0;
-    if (win) S.bal = fl(S.bal + pay);
-    var g = G, k = 0, cs = $('m-cells').children, delay;
+    if (win) setBal(bal() + pay);
+    var g = G, kk = 0, cs = $('m-cells').children, delay;
     Array.prototype.forEach.call(cs, function (c, i) {
       if (c.classList.contains('safe') || c.classList.contains('hit')) return;
-      setTimeout(function () { c.classList.add(g.mines.indexOf(i) > -1 ? 'mine' : 'dim'); }, 120 + (k++) * 40);
+      setTimeout(function () { c.classList.add(g.mines.indexOf(i) > -1 ? 'mine' : 'dim'); }, 120 + (kk++) * 40);
     });
-    delay = Math.min(900, 250 + k * 40);
-    S.hist.unshift({ t: Date.now(), bet: G.bet, m: fl(m), p: fl(pay - G.bet) }); S.hist = S.hist.slice(0, 60); save();
-    var gem = '<svg class="gem" aria-hidden="true"><use href="#gem"/></svg> ', r = $('m-res');
+    delay = Math.min(900, 250 + kk * 40);
+    S.hist.unshift({ t: Date.now(), bet: G.bet, m: fl(m), p: fl(pay - G.bet) });
+    S.hist = S.hist.slice(0, 60); save();
+    if (window.RBAuth) RBAuth.record('Mines', G.bet, fl(m), fl(pay - G.bet));
+    var gem = '<svg class="gem" aria-hidden="true"><use href="#gem"/></svg>';
+    var r = $('m-res');
     r.className = 'res' + (win ? '' : ' lose');
     $('r-t').textContent = win ? (clear ? 'You Cleared The Mines' : 'You Cashed Out') : 'You Hit A Mine';
     $('r-p').innerHTML = win ? 'You Successfully Mined <b>' + k + '</b> Tiles And You Won ' + gem + '<b>' + f2(pay) + '</b>' : 'You Lost ' + gem + '<b>' + f2(G.bet) + '</b>';
-    setTimeout(function () { if (G === g) r.hidden = false; }, delay); beep(win ? 880 : 130, win ? .2 : .35);
+    setTimeout(function () { if (G === g) r.hidden = false; }, delay);
+    beep(win ? 880 : 130, win ? .2 : .35);
     lock(false); ui(); bets();
   }
   function bets() {
@@ -93,7 +97,7 @@
     var g = '<svg class="gem" aria-hidden="true"><use href="#gem"/></svg>';
     $('m-rows').innerHTML = l.length ? l.slice(0, 15).map(function (h) {
       var d = new Date(h.t);
-      return '<div class="r"><span class="g"><i class="mi"></i>Mines</span><span class="u"><i class="av-s"></i>Crazno</span><span>' + (d.getMonth() + 1) + '/' + d.getDate() + '/' + d.getFullYear() + ', ' + d.toLocaleTimeString('en-US') +
+      return '<div class="r"><span class="g"><i class="mi"></i>Mines</span><span class="u"><i class="av-s"></i>' + (window.RBAuth && RBAuth.current() ? RBAuth.esc(RBAuth.current().name) : 'Crazno') + '</span><span>' + (d.getMonth() + 1) + '/' + d.getDate() + '/' + d.getFullYear() + ', ' + d.toLocaleTimeString('en-US') +
         '</span><span class="gm">' + g + hf(h.bet) + '</span><span class="' + (h.m >= 2 ? 'win' : '') + '">' + h.m.toFixed(2) + 'x</span><span class="gm ' + (h.p >= 0 ? 'up' : 'dn') + '">' + g + (h.p >= 0 ? '+' : '-') + hf(Math.abs(h.p)) + '</span></div>';
     }).join('') : '<div class="empty">No bets here yet. Play a round and it shows up.</div>';
   }
@@ -106,8 +110,9 @@
   });
   document.querySelectorAll('[data-a]').forEach(function (b) {
     b.addEventListener('click', function () {
-      var v = bet(), a = b.dataset.a; v = a === 'min' ? 0.1 : a === 'half' ? v / 2 : a === 'dbl' ? v * 2 : S.bal;
-      $('m-bet').value = Math.max(0, Math.min(fl(v), S.bal)).toFixed(2); err(''); ui();
+      var v = bet(), a = b.dataset.a;
+      v = a === 'min' ? 0.1 : a === 'half' ? v / 2 : a === 'dbl' ? v * 2 : bal();
+      $('m-bet').value = Math.max(0, Math.min(fl(v), bal())).toFixed(2); err(''); ui();
     });
   });
   $('m-bet').addEventListener('input', function () { err(''); ui(); });
@@ -125,5 +130,6 @@
       tab = b.dataset.t; document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); }); bets();
     });
   });
+  window.addEventListener('hashchange', ui);
   fillMines(); board(); ui(); bets();
 })();

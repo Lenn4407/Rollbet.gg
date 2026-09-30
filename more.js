@@ -13,7 +13,7 @@
   var HEAD = '<div class="r head"><span>Game</span><span>User</span><span>Time</span><span>Bet amount</span><span>Multiplier</span><span>Payout</span></div>';
 
   /* ================= CRASH ================= */
-  var RATE = 0.12, C = { ph: 'wait', end: Date.now() + 6000, start: 0, cp: 1, m: 1, hist: [], bets: [], placed: 0, bet: 0, cashed: 0, autoV: 0, amt: '100.00', auto: '', hh: '', bn: -1 };
+  var RATE = RBCFG.get('crashRate', 0.12), C = { ph: 'wait', end: Date.now() + 6000, start: 0, cp: 1, m: 1, hist: [], bets: [], placed: 0, bet: 0, cashed: 0, autoV: 0, amt: '100.00', auto: '', hh: '', bn: -1 };
   function nextCp() { return Math.min(1000, Math.max(1, Math.floor(95 / (1 - rf())) / 100)); }
   function cRec(b, m, p) { C.bets.unshift({ t: Date.now(), bet: b, m: m, p: fl(p - b) }); C.bets = C.bets.slice(0, 30); }
   function cCash(m) { var mm = fl(m), pay = fl(C.bet * mm); setBal(bal() + pay); C.cashed = mm; cRec(C.bet, mm, pay); toast('Cashed out at ' + mm.toFixed(2) + 'x: +' + f2(pay - C.bet)); }
@@ -72,33 +72,35 @@
   /* ================= CASES (unbox) ================= */
   var LOOT = [[0.15, 0.40], [0.4, 0.25], [0.8, 0.18], [1.5, 0.10], [4, 0.05], [15, 0.02]], CH = [], CO = { busy: 0 };
   function loot(price) { var u = rf(), a = 0, i; for (i = 0; i < LOOT.length; i++) { a += LOOT[i][1]; if (u < a) break; } return fl(Math.round(price * LOOT[Math.min(i, 5)][0] * (0.9 + 0.2 * rf()))); }
+  function CS() { return RB.CS_(); }
+  function IT() { return RB.IT_(); }
   function tile(item, val, w) { return '<div class="ct' + (w ? ' w' : '') + '"><i class="im im' + item + '"></i><span>' + esc(RB.IT[item][0].slice(0, 22)) + '</span>' + pc(val) + '</div>'; }
   V.cases = function (sub) {
     var s = sec('cases'), i;
-    if (sub == null || !RB.CS[+sub]) {
-      s.innerHTML = '<div class="gt"><span class="t">' + RB.ic('crd') + 'Unbox</span>' + pc(bal(), 'xl') + '</div><div class="lbl3">Cases</div><div class="cl">' + RB.CS.map(function (c, k) { return '<a class="cc" href="#cases/' + k + '"><b>' + c[0] + '</b>' + pc(c[1]) + '<i class="cimg ch' + k + '"></i><span class="ad">Open</span></a>'; }).join('') + '</div>';
+    if (sub == null || !CS()[+sub]) {
+      s.innerHTML = '<div class="gt"><span class="t">' + RB.ic('crd') + 'Unbox</span>' + pc(bal(), 'xl') + '</div><div class="lbl3">Cases</div><div class="cl">' + CS().map(function (c, k) { return '<a class="cc" href="#cases/' + k + '"><b>' + c[0] + '</b>' + pc(c[1]) + '<i class="cimg ch' + k + '"></i><span class="ad">Open</span></a>'; }).join('') + '</div>';
       return;
     }
-    var k = +sub, c = RB.CS[k], t = '';
-    for (i = 0; i < 46; i++) { var it = rnd(14); t += tile(it, loot(c[1])); }
+    var k = +sub, c = CS()[k], t = ''; var n = IT().length;
+    for (i = 0; i < 46; i++) { var it = rnd(n); t += tile(it, loot(c[1])); }
     s.innerHTML = '<div class="gt"><a class="bk" href="#cases" aria-label="Back">&larr;</a><span class="t">' + c[0] + '</span><span class="sp"></span>' + pc(bal()) + '<button class="go2" id="cs-open" data-act="csopen" data-i="' + k + '">Open Case ' + f2(c[1]) + '</button></div><div class="cs-strip"><div class="cs-track" id="cs-track">' + t + '</div><i class="cs-mark"></i></div><div class="lbl3">Your last openings</div><div id="cs-hist" class="dgrid" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">' + (CH.length ? CH.slice(0, 8).map(function (h) { return '<div class="ct" style="width:auto;margin:0">' + '<i class="im im' + h.i + '"></i>' + pc(h.v) + '</div>'; }).join('') : '<div class="empty" style="grid-column:1/-1">Nothing opened yet.</div>') + '</div>';
   };
   A.csopen = function (a) {
-    if (CO.busy) return; var k = +a.dataset.i, c = RB.CS[k];
+    if (CO.busy) return; var k = +a.dataset.i, c = CS()[k]; var n = IT().length;
     if (c[1] > bal()) return toast('Not enough balance.');
     setBal(bal() - c[1]); CO.busy = 1; q('#cs-open').disabled = true;
-    var tr = q('#cs-track'), win = 38, v = loot(c[1]), it = rnd(14), tiles = tr.children;
+    var tr = q('#cs-track'), win = 38, v = loot(c[1]), it = rnd(n), tiles = tr.children;
     tr.style.transition = 'none'; tr.style.transform = 'translateX(0)'; void tr.offsetWidth;
     tiles[win].outerHTML = tile(it, v, 1);
     tr.style.transition = 'transform 4.6s cubic-bezier(.12,.7,.08,1)'; tr.style.transform = 'translateX(-' + (win * 130 + Math.round((rf() - .5) * 70)) + 'px)';
     setTimeout(function () {
-      setBal(bal() + v); CH.unshift({ i: it, v: v }); CO.busy = 0; toast('You unboxed ' + RB.IT[it][0] + ' worth ' + f2(v) + (v >= c[1] ? '!' : ''));
+      setBal(bal() + v); CH.unshift({ i: it, v: v }); CO.busy = 0; toast('You unboxed ' + IT()[it][0] + ' worth ' + f2(v) + (v >= c[1] ? '!' : ''));
       if (location.hash === '#cases/' + k) { var h = q('#cs-hist'), b = q('#cs-open'); if (h) h.innerHTML = CH.slice(0, 8).map(function (x) { return '<div class="ct" style="width:auto;margin:0"><i class="im im' + x.i + '"></i>' + pc(x.v) + '</div>'; }).join(''); if (b) b.disabled = false; }
     }, 4800);
   };
 
   /* ================= JACKPOT ================= */
-  var J = { ph: 'wait', end: Date.now() + 20000, pl: [], to: 0, t0: 0, win: -1, hist: [], nb: 0 }, JC = ['#1de9b6', '#f0c236', '#7a6ee0', '#ff6b5b', '#4aa3ff', '#ff8ad8', '#9be15d', '#ffa64d'], JB = [], jam = '100.00';
+  var J = { ph: 'wait', end: Date.now() + 20000, pl: [], to: 0, t0: 0, win: -1, hist: [], nb: 0, fee: function () { return RBCFG.get('jackpotFee', 0.95); } }, JC = ['#1de9b6', '#f0c236', '#7a6ee0', '#ff6b5b', '#4aa3ff', '#ff8ad8', '#9be15d', '#ffa64d'], JB = [], jam = '100.00';
   function jtot() { return J.pl.reduce(function (a, p) { return a + p.bet; }, 0); }
   function jbot() { if (J.pl.length >= 8) return; J.pl.push({ n: 'Bot ' + (++J.nb), bet: Math.round((500 + rf() * rf() * 15000) / 10) * 10, bot: 1 }); }
   function jLoop() {
@@ -109,12 +111,12 @@
         while (J.pl.length < 2) jbot();
         var tot = jtot(), r = rf() * tot, a = 0, w = 0, i;
         for (i = 0; i < J.pl.length; i++) { a += J.pl[i].bet; if (r < a) { w = i; break; } }
-        var st = 0; for (i = 0; i < w; i++) st += J.pl[i].bet / tot * 6.283;
+        J.feeV = J.fee(); var st = 0; for (i = 0; i < w; i++) st += J.pl[i].bet / tot * 6.283;
         var span = J.pl[w].bet / tot * 6.283, mid = st + span / 2 + (rf() - .5) * span * .7;
         J.win = w; J.to = 6.283 * 6 - mid; J.t0 = now; J.ph = 'spin';
       }
     } else if (J.ph === 'spin' && now - J.t0 >= 5500) {
-      J.ph = 'done'; J.end = now + 4500; var p = J.pl[J.win], prize = fl(jtot() * 0.95);
+      J.ph = 'done'; J.end = now + 4500; var p = J.pl[J.win], prize = fl(jtot() * (J.feeV || RBCFG.get('jackpotFee', 0.95)));
       if (p.me) { setBal(bal() + prize); JB.unshift({ t: now, bet: p.bet, m: fl(prize / p.bet), p: fl(prize - p.bet) }); toast('You won the jackpot: +' + f2(prize)); }
       else if (J.pl.some(function (x) { return x.me; })) { var me = J.pl.filter(function (x) { return x.me; })[0]; JB.unshift({ t: now, bet: me.bet, m: 0, p: -me.bet }); }
       J.hist.unshift(p.n + ' won ' + f2(prize)); J.hist = J.hist.slice(0, 5);
@@ -131,7 +133,7 @@
     x.fillStyle = '#fff'; x.font = '800 22px Exo 2,sans-serif'; x.textAlign = 'center'; x.fillText(f2(tot), cx, cx + 4); x.fillStyle = '#7f97ad'; x.font = '800 11px Exo 2,sans-serif'; x.fillText('TOTAL POT', cx, cx + 24);
     x.beginPath(); x.moveTo(cx - 12, 0); x.lineTo(cx + 12, 0); x.lineTo(cx, 26); x.closePath(); x.fillStyle = '#fff'; x.fill();
     var left = Math.max(0, (J.end - Date.now()) / 1000);
-    q('#jp-t').textContent = J.ph === 'wait' ? 'Round starts in ' + left.toFixed(1) + 's' : J.ph === 'spin' ? 'Spinning...' : J.pl[J.win].n + ' wins ' + f2(fl(tot * .95));
+    q('#jp-t').textContent = J.ph === 'wait' ? 'Round starts in ' + left.toFixed(1) + 's' : J.ph === 'spin' ? 'Spinning...' : J.pl[J.win].n + ' wins ' + f2(fl(tot * RBCFG.get('jackpotFee', 0.95)));
     var l = J.pl.map(function (p, k) { return '<div class="ri' + (J.ph === 'done' && k === J.win ? ' w' : '') + '"><span style="display:flex;align-items:center;gap:8px"><i class="pav" style="width:24px;height:24px;background:' + JC[k % 8] + ';color:#04121f">' + esc(p.n[0]) + '</i>' + esc(p.me ? 'You' : p.n) + '</span><span>' + f2(p.bet) + ' <small style="opacity:.6">' + (p.bet / tot * 100).toFixed(1) + '%</small></span></div>'; }).join('') || '<div class="empty">No players yet.</div>';
     if (l !== J.pll) { J.pll = l; q('#jp-l').innerHTML = l; }
     var b = q('#jp-go'); b.disabled = J.ph !== 'wait';
@@ -151,8 +153,9 @@
   setInterval(jLoop, 80);
 
   /* ================= CROSSROAD ================= */
-  var X = { ph: 'idle', k: 0, at: 0, bet: 0, n: 10, d: 'medium', amt: '100.00', res: '', bets: [] }, XP = { easy: .9, medium: .75, hard: .6 };
-  function xm(k) { return fl(0.95 / Math.pow(XP[X.d], k)); }
+  var X = { ph: 'idle', k: 0, at: 0, bet: 0, n: 10, d: 'medium', amt: '100.00', res: '', bets: [] };
+  function XP() { return RBCFG.get('crossroadP', { easy: .9, medium: .75, hard: .6 }); }
+  function xm(k) { return fl(0.95 / Math.pow(XP()[X.d], k)); }
   function xpos(k) { return (k ? k + .3 : .4) / (X.n + .8) * 100; }
   function xamb() {
     var o = '', dur = (3 + rf() * 2.6).toFixed(2), r = rf(), two = rf() < .5, up = rf() < .5, i;
@@ -170,7 +173,7 @@
   }
   V.crossroad = function () {
     var l = '', i; for (i = 1; i <= X.n; i++) l += '<div class="ln"><span class="mu">' + xm(i).toFixed(2) + 'x</span>' + xamb() + '</div>';
-    sec('crossroad').innerHTML = '<div class="cr-wrap"><div class="m-panel">' + amtBox('x-amt', X.amt, 'xa') + '<label class="fld"><span>Difficulty</span><select id="x-d">' + Object.keys(XP).map(function (d) { return '<option' + (d === X.d ? ' selected' : '') + ' value="' + d + '">' + d[0].toUpperCase() + d.slice(1) + '</option>'; }).join('') + '</select></label><div class="pair"><div class="fld"><span>Multiplier</span><output class="box" id="x-mu"></output></div><div class="fld"><span>Next lane</span><output class="box" id="x-nx"></output></div></div><button type="button" class="go" id="x-go" data-act="xgo">Start</button><button type="button" class="ghost" id="x-cash" data-act="xcash">Cash Out</button></div><div class="xroad" id="x-road"><div class="ln start"><span class="mu">Start</span></div>' + l + '<div class="chk" id="x-ch"></div><div class="xmsg" id="x-msg"></div></div><div class="m-bets" style="grid-column:1/-1"><div class="tabs"><button type="button" class="on">My Bets</button></div><div class="tbl">' + HEAD + '<div id="xr-rows"></div></div></div></div>';
+    sec('crossroad').innerHTML = '<div class="cr-wrap"><div class="m-panel">' + amtBox('x-amt', X.amt, 'xa') + '<label class="fld"><span>Difficulty</span><select id="x-d">' + Object.keys(XP()).map(function (d) { return '<option' + (d === X.d ? ' selected' : '') + ' value="' + d + '">' + d[0].toUpperCase() + d.slice(1) + '</option>'; }).join('') + '</select></label><div class="pair"><div class="fld"><span>Multiplier</span><output class="box" id="x-mu"></output></div><div class="fld"><span>Next lane</span><output class="box" id="x-nx"></output></div></div><button type="button" class="go" id="x-go" data-act="xgo">Start</button><button type="button" class="ghost" id="x-cash" data-act="xcash">Cash Out</button></div><div class="xroad" id="x-road"><div class="ln start"><span class="mu">Start</span></div>' + l + '<div class="chk" id="x-ch"></div><div class="xmsg" id="x-msg"></div></div><div class="m-bets" style="grid-column:1/-1"><div class="tabs"><button type="button" class="on">My Bets</button></div><div class="tbl">' + HEAD + '<div id="xr-rows"></div></div></div></div>';
     if (X.ph === 'play' || X.ph === 'hit') X.at = X.k; xRows(); xPaint();
   };
   function xRows() { var e = q('#xr-rows'); if (e) e.innerHTML = X.bets.length ? X.bets.slice(0, 8).map(function (r) { return row('Crossroad', r.t, r.bet, r.m, r.p); }).join('') : '<div class="empty">No bets yet.</div>'; }
@@ -187,7 +190,7 @@
       setBal(bal() - b); X.bet = b; X.amt = q('#x-amt').value; X.ph = 'play'; X.k = 0; X.at = 0; X.res = '';
       Array.prototype.forEach.call(road.querySelectorAll('.hit'), function (c) { c.remove(); }); ch.className = 'chk'; xPaint(); return;
     }
-    var lane = X.k + 1, safe = rf() < XP[X.d];
+    var lane = X.k + 1, safe = rf() < XP()[X.d];
     ch.classList.remove('hop'); void ch.offsetWidth; ch.classList.add('hop');
     if (safe) { X.k++; X.at = X.k; xPaint(); if (X.k === X.n) { xEnd(true); xPaint(); } return; }
     X.ph = 'hit'; X.at = lane; xPaint();
@@ -200,8 +203,9 @@
   A.xcash = function () { if (X.ph === 'play' && X.k > 0) { xEnd(true); xPaint(); } };
 
   /* ================= TOWERS ================= */
-  var T = { ph: 'idle', k: 0, bet: 0, d: 'easy', amt: '100.00', bombs: [], pick: [], res: '', bets: [] }, TD = { easy: { c: 3, b: 1 }, medium: { c: 2, b: 1 }, hard: { c: 3, b: 2 } }, TR = 8;
-  function tm(k) { var d = TD[T.d]; return fl(0.95 / Math.pow((d.c - d.b) / d.c, k)); }
+  var T = { ph: 'idle', k: 0, bet: 0, d: 'easy', amt: '100.00', bombs: [], pick: [], res: '', bets: [] }, TR = 8;
+  function TD() { return RBCFG.get('towersD', { easy: { c: 3, b: 1 }, medium: { c: 2, b: 1 }, hard: { c: 3, b: 2 } }); }
+  function tm(k) { var d = TD()[T.d]; return fl(0.95 / Math.pow((d.c - d.b) / d.c, k)); }
   function tPaint() {
     var cells = q('#t-board').querySelectorAll('.tb'), over = T.ph === 'over';
     Array.prototype.forEach.call(cells, function (b) {
@@ -218,9 +222,9 @@
     q('#t-d').disabled = q('#t-amt').disabled = T.ph === 'play';
   }
   V.towers = function () {
-    var rows = '', r, c, d = TD[T.d];
+    var rows = '', r, c, d = TD()[T.d];
     for (r = TR - 1; r >= 0; r--) { rows += '<div class="tr" data-r="' + r + '" style="--c:' + d.c + '">'; for (c = 0; c < d.c; c++) rows += '<button type="button" class="tb" data-act="tpick" data-r="' + r + '" data-c="' + c + '"></button>'; rows += '</div>'; }
-    sec('towers').innerHTML = '<div class="cr-wrap"><div class="m-panel">' + amtBox('t-amt', T.amt, 'ta') + '<label class="fld"><span>Difficulty</span><select id="t-d">' + Object.keys(TD).map(function (k) { return '<option value="' + k + '"' + (k === T.d ? ' selected' : '') + '>' + k[0].toUpperCase() + k.slice(1) + '</option>'; }).join('') + '</select></label><div class="pair"><div class="fld"><span>Multiplier</span><output class="box" id="t-mu"></output></div><div class="fld"><span>Next row</span><output class="box" id="t-nx"></output></div></div><button type="button" class="go" id="t-go" data-act="tgo">Start</button><button type="button" class="ghost" id="t-cash" data-act="tcash">Cash Out</button></div><div style="position:relative"><div class="tw" id="t-board">' + rows + '</div><div class="xmsg" id="t-msg"></div></div><div class="m-bets" style="grid-column:1/-1"><div class="tabs"><button type="button" class="on">My Bets</button></div><div class="tbl">' + HEAD + '<div id="tr-rows"></div></div></div></div>';
+    sec('towers').innerHTML = '<div class="cr-wrap"><div class="m-panel">' + amtBox('t-amt', T.amt, 'ta') + '<label class="fld"><span>Difficulty</span><select id="t-d">' + Object.keys(TD()).map(function (k) { return '<option value="' + k + '"' + (k === T.d ? ' selected' : '') + '>' + k[0].toUpperCase() + k.slice(1) + '</option>'; }).join('') + '</select></label><div class="pair"><div class="fld"><span>Multiplier</span><output class="box" id="t-mu"></output></div><div class="fld"><span>Next row</span><output class="box" id="t-nx"></output></div></div><button type="button" class="go" id="t-go" data-act="tgo">Start</button><button type="button" class="ghost" id="t-cash" data-act="tcash">Cash Out</button></div><div style="position:relative"><div class="tw" id="t-board">' + rows + '</div><div class="xmsg" id="t-msg"></div></div><div class="m-bets" style="grid-column:1/-1"><div class="tabs"><button type="button" class="on">My Bets</button></div><div class="tbl">' + HEAD + '<div id="tr-rows"></div></div></div></div>';
     tRows(); tPaint();
   };
   function tRows() { var e = q('#tr-rows'); if (e) e.innerHTML = T.bets.length ? T.bets.slice(0, 8).map(function (x) { return row('Towers', x.t, x.bet, x.m, x.p); }).join('') : '<div class="empty">No bets yet.</div>'; }
@@ -228,12 +232,12 @@
   A.ta = function (a) { setAmt('t-amt', a.dataset.a); T.amt = q('#t-amt').value; };
   function tEnd(win) {
     var m = win ? tm(T.k) : 0, pay = win ? fl(T.bet * m) : 0; T.ph = 'over'; if (win) setBal(bal() + pay);
-    T.bets.unshift({ t: Date.now(), bet: T.bet, m: m, p: fl(pay - T.bet) }); T.res = win ? 'You won ' + f2(pay) + ' (' + m.toFixed(2) + 'x)' : 'You hit a skull!'; tRows(); tPaint();
+    T.bets.unshift({ t: Date.now(), bet: T.bet, m: m, p: fl(pay - T.bet) }); rec('Towers', T.bet, m, fl(pay - T.bet)); T.res = win ? 'You won ' + f2(pay) + ' (' + m.toFixed(2) + 'x)' : 'You hit a skull!'; tRows(); tPaint();
   }
   A.tgo = function () {
     var b = num(q('#t-amt').value); if (b <= 0) return toast('Enter a bet amount.'); if (b > bal()) return toast('Not enough balance.');
     setBal(bal() - b); T.bet = b; T.amt = q('#t-amt').value; T.ph = 'play'; T.k = 0; T.res = ''; T.pick = []; T.bombs = [];
-    var d = TD[T.d], r, i; for (r = 0; r < TR; r++) { var cols = []; for (i = 0; i < d.c; i++) cols.push(i); for (i = cols.length - 1; i > 0; i--) { var j = rnd(i + 1), x = cols[i]; cols[i] = cols[j]; cols[j] = x; } T.bombs.push(cols.slice(0, d.b)); }
+    var d = TD()[T.d], r, i; for (r = 0; r < TR; r++) { var cols = []; for (i = 0; i < d.c; i++) cols.push(i); for (i = cols.length - 1; i > 0; i--) { var j = rnd(i + 1), x = cols[i]; cols[i] = cols[j]; cols[j] = x; } T.bombs.push(cols.slice(0, d.b)); }
     tPaint();
   };
   A.tpick = function (a) {
