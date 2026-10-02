@@ -105,10 +105,6 @@
     }
     var ann = document.getElementById('announce'), txt = RBCFG.get('announcement', '');
     if (ann) { ann.hidden = !txt; ann.textContent = txt; }
-    var mo = document.getElementById('maint-ov'), mm = document.getElementById('maint-msg');
-    var maint = window.RBCFG && RBCFG.get('maintenance', false);
-    if (mo) mo.hidden = !(maint && !isAdmin() && !!current());
-    if (mm) mm.textContent = window.RBCFG ? RBCFG.get('maintenanceMsg', '') : '';
   }
   document.addEventListener('click', function (e) { var m = document.getElementById('acct-menu'); if (m && !m.hidden && !e.target.closest('.acctwrap')) m.hidden = true; });
 
@@ -121,7 +117,6 @@
     if (!u) { openLogin(v); location.hash = ''; return; }
     if (u.banned) { toast('Your account has been suspended.'); location.hash = ''; return; }
     if (!RBCFG.get('games.' + v, 1)) { toast('This game is temporarily disabled.'); location.hash = ''; return; }
-    if (RBCFG.get('maintenance', false) && !u.admin) { location.hash = ''; return; }
   }
   window.addEventListener('hashchange', guard);
 

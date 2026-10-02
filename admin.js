@@ -60,8 +60,6 @@
     var c = window.RBCFG;
     return '<div class="adform">' +
       fld('Announcement Banner (empty = off)', 'text', 'announcement', c.get('announcement', '')) +
-      fld('Maintenance Message', 'text', 'maintenanceMsg', c.get('maintenanceMsg', "We're down for maintenance. Check back soon.")) +
-      tog('Maintenance Mode', 'maintenance', c.get('maintenance', false)) +
       '<div class="lbl3" style="margin-top:18px">House Edges</div>' +
       fld('Mines Edge (0–1)', 'number', 'minesEdge', c.get('minesEdge', 0.9), '0', '1', '0.01') +
       fld('Crash Rate', 'number', 'crashRate', c.get('crashRate', 0.12), '0.01', '1', '0.01') +
