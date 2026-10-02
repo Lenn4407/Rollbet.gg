@@ -37,11 +37,11 @@
       var el = C.ph === 'run' ? (Date.now() - C.start) / 1000 : Math.log(C.cp) / RATE, Tm = Math.max(6, el * 1.12), Mm = Math.max(2, C.m * 1.15), pts = [], col = crashed ? '255,90,70' : '29,233,182';
       for (i = 0; i <= 60; i++) { var t = el * i / 60; pts.push([pad + t / Tm * (w - 2 * pad), h - pad - (Math.exp(RATE * t) - 1) / (Mm - 1) * (h - 2 * pad)]); }
       x.beginPath(); pts.forEach(function (p, k) { if (k) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); });
-      x.lineWidth = 5; x.lineJoin = 'round'; x.strokeStyle = 'rgb(' + col + ')'; x.shadowColor = 'rgb(' + col + ')'; x.shadowBlur = 18; x.stroke(); x.shadowBlur = 0;
+      x.lineWidth = 2; x.lineJoin = 'round'; x.strokeStyle = 'rgb(' + col + ')'; x.shadowColor = 'rgb(' + col + ')'; x.shadowBlur = 18; x.stroke(); x.shadowBlur = 0;
       x.lineTo(pts[60][0], h - pad); x.lineTo(pts[0][0], h - pad); x.closePath();
       var gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(' + col + ',.3)'); gr.addColorStop(1, 'rgba(' + col + ',0)'); x.fillStyle = gr; x.fill();
-      x.beginPath(); x.arc(pts[60][0], pts[60][1], 8, 0, 6.283); x.fillStyle = '#fff'; x.shadowColor = 'rgb(' + col + ')'; x.shadowBlur = 22; x.fill(); x.shadowBlur = 0;
-    }
+          }
+    if (window.RBCrashFx) RBCrashFx(x, C.ph === 'wait' ? null : pts, C, w, h, crashed);
     var left = Math.max(0, (C.end - Date.now()) / 1000), big = C.ph === 'wait' ? left.toFixed(1) + 's' : C.m.toFixed(2) + 'x';
     var sub = C.ph === 'wait' ? 'Next round starting' : crashed ? 'Crashed' : (C.placed && !C.cashed ? 'Potential win ' + f2(fl(C.bet * C.m)) : C.cashed ? 'You cashed out at ' + C.cashed.toFixed(2) + 'x' : 'Round in progress');
     var mu = q('#cr-mult'); mu.className = 'cr-mult' + (crashed ? ' x' : ''); mu.innerHTML = '<b>' + big + '</b><span>' + sub + '</span>';

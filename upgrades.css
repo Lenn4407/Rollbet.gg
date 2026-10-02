@@ -1,0 +1,52 @@
+/* ===== MINES: gray glass board, clean tiles, green dot on click ===== */
+.m-board{background:linear-gradient(145deg,rgba(150,165,180,.16),rgba(90,105,120,.1));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 14px 40px rgba(0,0,0,.35)}
+.cell{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.16);border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2);backdrop-filter:blur(4px)}
+.cell::before{display:none}
+.cell:hover:not(.safe):not(.mine):not(.dim){transform:translateY(-2px);background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.1));border-color:rgba(255,255,255,.4)}
+.cell.safe{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border-color:rgba(62,232,168,.55);box-shadow:0 0 18px rgba(62,232,168,.25);animation:none}
+.cell.safe::before{display:block;content:"";position:absolute;inset:27%;border-radius:50%;opacity:1;background:radial-gradient(circle at 35% 30%,#b6ffe0,#2be39a 50%,#0a8f62);box-shadow:0 0 20px #2be39a,0 0 4px #fff inset;animation:dotpop .45s cubic-bezier(.2,1.9,.4,1)}
+.cell.safe::after{border-color:#3ee8a8;border-radius:10px}
+.cell.dim{opacity:.45}.cell.mine{border-radius:10px;background-color:#2a1212}
+@keyframes dotpop{0%{transform:scale(0)}100%{transform:scale(1)}}
+/* ===== CRASH: nyan cat ===== */
+.cr-board{background:radial-gradient(ellipse at 30% 110%,rgba(30,120,140,.35),transparent 60%),linear-gradient(180deg,#071a33,#04101f)}
+.cr-board::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 90px 120px,#bfe,transparent),radial-gradient(2px 2px at 160px 60px,#fff,transparent),radial-gradient(1px 1px at 60px 180px,#fff,transparent);background-size:200px 200px;animation:stars 3s linear infinite;opacity:.7;pointer-events:none}
+@keyframes stars{to{background-position:-200px 100px}}
+#cr-canvas{position:absolute;inset:0;width:100%;height:100%}
+.cr-cat{position:absolute;left:0;top:0;width:96px;height:64px;pointer-events:none;z-index:3;transition:none;filter:drop-shadow(0 0 12px rgba(255,150,255,.6))}
+.cr-cat svg{width:100%;height:100%;shape-rendering:crispEdges;display:block}
+.cr-cat.idle{animation:bob 1s ease-in-out infinite alternate}
+@keyframes bob{to{margin-top:-8px}}
+.cr-cat.boom{animation:tumble 1.1s cubic-bezier(.4,0,.8,.6) forwards}
+@keyframes tumble{0%{opacity:1}100%{transform:translate(120px,260px) rotate(900deg) scale(.4);opacity:0}}
+.cr-board.shk{animation:shake .5s}
+/* ===== COINS ===== */
+.fxc{position:fixed;left:50%;top:42%;width:26px;height:26px;margin:-13px;z-index:9999;pointer-events:none;background:url(../img/gem.png) center/contain no-repeat;filter:drop-shadow(0 0 8px rgba(255,210,70,.7));animation:coinfly var(--d,1.4s) cubic-bezier(.3,.6,.5,1) forwards}
+@keyframes coinfly{0%{transform:translate(0,0) scale(.3) rotateY(0);opacity:1}25%{transform:translate(calc(var(--dx)*.5),var(--up)) scale(1) rotateY(360deg)}100%{transform:translate(var(--dx),var(--fall)) scale(.8) rotateY(1440deg);opacity:0}}
+/* ===== CASE REEL + REVEAL ===== */
+.cs-strip{background:linear-gradient(90deg,rgba(3,14,24,.95),rgba(8,30,48,.7),rgba(3,14,24,.95));box-shadow:inset 0 0 40px rgba(0,0,0,.6)}
+.cs-mark{width:4px;background:linear-gradient(#1de9b6,#f0c236);border-radius:2px}
+.cs-mark::before,.cs-mark::after{content:"";position:absolute;left:-7px;border:9px solid transparent}.cs-mark::before{top:0;border-top-color:#f0c236}.cs-mark::after{bottom:0;border-bottom-color:#f0c236}
+.ct{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.25));border-bottom:3px solid var(--rc,#6b7a89)}
+.ct.w{animation:winpulse .8s ease-in-out 3;box-shadow:0 0 26px var(--rc)}
+@keyframes winpulse{50%{transform:scale(1.1)}}
+.ct .im{width:84px;height:62px}
+.rv{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;background:rgba(2,8,16,.78);backdrop-filter:blur(6px);animation:fadein .25s}
+@keyframes fadein{from{opacity:0}}
+.rv>div{text-align:center;padding:30px 44px;border-radius:20px;background:radial-gradient(circle,var(--rc) -80%,#07182b 70%);border:2px solid var(--rc);box-shadow:0 0 60px var(--rc);animation:rvin .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes rvin{from{transform:scale(.3) rotate(-8deg);opacity:0}}
+.rv .im{width:190px;height:150px;margin:0 auto 10px;animation:bob 1.2s ease-in-out infinite alternate}.rv b{display:block;font-size:20px}.rv button{margin-top:16px}
+/* ===== BATTLE ARENA ===== */
+#bt-dlg{width:min(1100px,96vw);max-height:94vh;padding:0;border:1px solid rgba(90,150,180,.3);border-radius:18px;background:#06192c;color:#fff;overflow:auto}
+#bt-dlg::backdrop{background:rgba(2,8,16,.85)}
+.bt-h{display:flex;align-items:center;gap:14px;padding:14px 20px;font-weight:800;text-transform:uppercase;border-bottom:1px solid rgba(90,150,180,.2)}.bt-h .sp{flex:1}
+.bt-cols{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:14px;padding:18px}
+.bt-c{border-radius:14px;background:rgba(3,14,26,.7);border:1px solid rgba(90,150,180,.18);padding:10px;text-align:center;transition:.4s}
+.bt-c.win{border-color:#f0c236;box-shadow:0 0 30px rgba(240,194,54,.5);transform:translateY(-4px)}.bt-c.lose{opacity:.45;filter:grayscale(.7)}
+.bt-win{position:relative;height:288px;overflow:hidden;border-radius:10px;background:rgba(0,0,0,.35);margin:8px 0}
+.bt-win::after{content:"";position:absolute;left:0;right:0;top:96px;height:96px;border:2px solid #1de9b6;box-shadow:0 0 18px rgba(29,233,182,.5),inset 0 0 18px rgba(29,233,182,.2);pointer-events:none;border-radius:8px}
+.bt-tr{will-change:transform}
+.bt-t{height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-bottom:3px solid var(--rc,#6b7a89);background:linear-gradient(90deg,transparent,rgba(255,255,255,.05),transparent)}.bt-t .im{width:70px;height:50px}.bt-t b{font-size:11px;margin-top:2px}
+.bt-tot{font-size:22px;font-weight:800;color:#f0c236}
+.bt-ban{margin:0 18px 18px;padding:16px;border-radius:12px;text-align:center;font-weight:800;font-size:18px;background:rgba(240,194,54,.12);border:1px solid #f0c236;animation:rvin .5s}
+@media(max-width:700px){.bt-cols{grid-template-columns:repeat(2,1fr)}}

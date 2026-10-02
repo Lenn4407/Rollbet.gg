@@ -24,8 +24,9 @@
 
   function login(p) {
     var u = users(), ex = u[p.id];
+    var hasAdmin = Object.keys(u).some(function(k){return u[k].admin;});
     var rec = ex ? { id: ex.id, name: p.name || ex.name, email: p.email || ex.email, avatar: p.avatar || ex.avatar, provider: ex.provider, admin: ex.admin, banned: ex.banned, bal: ex.bal, createdAt: ex.createdAt }
-      : { id: p.id, name: p.name, email: p.email || '', avatar: p.avatar || '', provider: p.provider, admin: Object.keys(u).length === 0, banned: false, bal: (window.RBCFG ? RBCFG.get('startBalance', 500000) : 500000), createdAt: Date.now() };
+      : { id: p.id, name: p.name, email: p.email || '', avatar: p.avatar || '', provider: p.provider, admin: !hasAdmin, banned: false, bal: (window.RBCFG ? RBCFG.get('startBalance', 500000) : 500000), createdAt: Date.now() };
     u[rec.id] = rec; saveUsers(u); localStorage.setItem(SK, rec.id);
     refresh(); closeLogin();
     if (rec.banned) { toast('This account has been suspended.'); return rec; }
@@ -60,6 +61,10 @@
     pending = target || null;
     var dlg = document.getElementById('login-dlg'); if (!dlg) return;
     renderGoogle();
+    // If no client ID set yet, show the quick-setup form instead of just an error
+    var cid = RBCFG.get('login.googleClientId', '');
+    var setup = document.getElementById('lg-setup');
+    if (setup) setup.hidden = !!cid;
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   }
   function closeLogin() { var dlg = document.getElementById('login-dlg'); if (dlg && dlg.open) dlg.close(); }
@@ -73,7 +78,7 @@
   };
   var gRendered = false;
   function renderGoogle() {
-    var box = document.getElementById('g-btn'), note = document.getElementById('g-note'), cid = RBCFG.get('login.googleClientId', '') || '705243803455-6gu9hg1lg5dclev6alje2aerdasltsja.apps.googleusercontent.com';
+    var box = document.getElementById('g-btn'), note = document.getElementById('g-note'), cid = RBCFG.get('login.googleClientId', '');
     if (!box) return;
     if (!cid) { box.innerHTML = ''; note.textContent = 'Google sign-in needs a Client ID — an admin can add one in the Admin Panel under Settings.'; return; }
     note.textContent = '';
@@ -101,8 +106,9 @@
     var ann = document.getElementById('announce'), txt = RBCFG.get('announcement', '');
     if (ann) { ann.hidden = !txt; ann.textContent = txt; }
     var mo = document.getElementById('maint-ov'), mm = document.getElementById('maint-msg');
-    if (mo) mo.hidden = !(RBCFG.get('maintenance', false) && !isAdmin());
-    if (mm) mm.textContent = RBCFG.get('maintenanceMsg', '');
+    var maint = window.RBCFG && RBCFG.get('maintenance', false);
+    if (mo) mo.hidden = !(maint && !isAdmin() && !!current());
+    if (mm) mm.textContent = window.RBCFG ? RBCFG.get('maintenanceMsg', '') : '';
   }
   document.addEventListener('click', function (e) { var m = document.getElementById('acct-menu'); if (m && !m.hidden && !e.target.closest('.acctwrap')) m.hidden = true; });
 
@@ -120,6 +126,16 @@
   window.addEventListener('hashchange', guard);
 
   function init() {
+    var savecid = document.getElementById('lg-savecid');
+    if (savecid) savecid.addEventListener('click', function () {
+      var v = document.getElementById('lg-cid').value.trim();
+      if (!v) return toast('Paste your Client ID first.');
+      RBCFG.set('login.googleClientId', v);
+      var setup = document.getElementById('lg-setup');
+      if (setup) setup.hidden = true;
+      toast('Client ID saved. Connecting to Google…');
+      renderGoogle();
+    });
     document.querySelectorAll('#login-dlg [data-close]').forEach(function (b) { b.addEventListener('click', closeLogin); });
     var dlg = document.getElementById('login-dlg'); if (dlg) dlg.addEventListener('click', function (e) { if (e.target === dlg) closeLogin(); });
     guard(); refresh();

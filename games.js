@@ -73,21 +73,22 @@
   A.pickdone = function () { q('#case-dlg').close(); V.battles('create'); };
   A.tg = function (a) { var k = a.dataset.k; B[k] = B[k] ? 0 : 1; V.battles('create'); };
   A.bsort = function () { B.sort = B.sort === 'date' ? 'price' : 'date'; V.battles(); };
-  A.replay = function (a) { var b = B.list[+a.dataset.i]; toast(b.T.map(function (t, i) { return (i ? 'Bot ' + i : 'You') + ' ' + f2(t); }).join('  |  ') + (b.you ? '  (you won ' + f2(b.share) + ')' : '  (you lost)')); };
+  A.replay = function (a) { var b = B.list[+a.dataset.i]; if (window.RBBattleSpin && b.RR) return RBBattleSpin({ cases: b.cs, n: b.T.length, RR: b.RR, T: b.T, win: b.win, you: b.you, share: b.share, mode: b.mode, replay: 1 }); toast(b.T.map(function (t, i) { return (i ? 'Bot ' + i : 'You') + ' ' + f2(t); }).join('  |  ') + (b.you ? '  (you won ' + f2(b.share) + ')' : '  (you lost)')); };
   A.bcreate = function () {
     var c = bcost(), n = NP[B.mode], i;
     if (!B.cases.length) return toast('Add at least one case.');
     if (c > bal()) return toast('Not enough balance.');
     setBal(bal() - c);
     var T = []; for (i = 0; i < n; i++) T.push(0);
-    B.cases.forEach(function (ci, k) { for (i = 0; i < n; i++) if (!B.term || k === B.cases.length - 1) T[i] += Math.round(CS[ci][1] * Math.pow(rf(), 2.2) * 2.6); });
+    var RR = []; B.cases.forEach(function (ci, k) { RR.push([]); for (i = 0; i < n; i++) { var vv = Math.round(CS[ci][1] * Math.pow(rf(), 2.2) * 2.6); RR[k].push(vv); if (!B.term || k === B.cases.length - 1) T[i] += vv; } });
     var teams = B.mode === '2v2' ? [[0, 1], [2, 3]] : T.map(function (x, k) { return [k]; });
     var sc = teams.map(function (t) { return t.reduce(function (a, k) { return a + T[k]; }, 0); }), best = 0;
     sc.forEach(function (v, k) { if (B.cur ? v < sc[best] : v > sc[best]) best = k; });
     var win = teams[best], share = fl(c * n / win.length), you = win.indexOf(0) > -1;
-    if (you) setBal(bal() + share);
-    B.list.unshift({ t: Date.now(), mode: B.mode, cur: B.cur, term: B.term, cases: B.cases.slice(), cost: c, T: T, win: win, you: you, share: share }); rec('Battles', c, you ? share / c : 0, you ? share - c : -c);
-    B.cases = []; toast(you ? 'You won the battle: +' + f2(share) : 'You lost the battle.'); location.hash = '#battles';
+    var pay = function () { if (you) setBal(bal() + share); }; if (!window.RBBattleSpin) pay();
+    B.list.unshift({ RR: RR, cs: B.cases.map(function (ci) { return CS[ci]; }), t: Date.now(), mode: B.mode, cur: B.cur, term: B.term, cases: B.cases.slice(), cost: c, T: T, win: win, you: you, share: share }); rec('Battles', c, you ? share / c : 0, you ? share - c : -c);
+    var csv = B.cases.map(function (ci) { return CS[ci]; }); B.cases = []; location.hash = '#battles';
+    if (window.RBBattleSpin) RBBattleSpin({ cases: csv, n: n, RR: RR, T: T, win: win, you: you, share: share, mode: B.mode, pay: pay }); else toast(you ? 'You won the battle: +' + f2(share) : 'You lost the battle.');
   };
   doc.addEventListener('change', function (e) { if (e.target.id === 'b-mode') B.mode = e.target.value; });
   doc.addEventListener('input', function (e) {

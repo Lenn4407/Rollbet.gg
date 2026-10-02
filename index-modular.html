@@ -4,6 +4,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/loader.css">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/upgrades.css">
 <script src="https://accounts.google.com/gsi/client" async defer onload="window.dispatchEvent(new Event('gsi-ready'))"></script>
 </head>
 <body>
@@ -112,6 +113,12 @@
   <button type="button" class="lgx" data-close aria-label="Close">&times;</button>
   <h2>Log in to Rollbet</h2>
   <p class="sub">Choose how you'd like to sign in.</p>
+  <div id="lg-setup" class="lgsetup">
+    <p class="sub" style="margin-bottom:8px">Paste your Google OAuth Client ID to activate sign-in. You only need to do this once.</p>
+    <input id="lg-cid" class="inp" placeholder="123456789-abc.apps.googleusercontent.com" style="width:100%;margin-bottom:10px">
+    <button type="button" class="go2" style="width:100%" id="lg-savecid">Save &amp; Continue</button>
+    <p class="fine">Get your Client ID from <a href="https://console.cloud.google.com/apis/credentials" target="_blank" style="color:#3ee8a8">console.cloud.google.com → Credentials → Create OAuth Client ID → Web application</a>. Add your site URL as an Authorized JavaScript Origin.</p>
+  </div>
   <div id="g-btn" class="gbtn"></div>
   <p class="fine" id="g-note"></p>
 <p class="fine">Sign in with Google to get started. Your account is created automatically on first sign-in.</p>
@@ -166,4 +173,5 @@
 <script src="js/games.js"></script>
 <script src="js/more.js"></script>
 <script src="js/admin.js"></script>
+<script src="js/upgrades.js"></script>
 </body></html>

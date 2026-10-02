@@ -365,14 +365,35 @@ dialog.lg h2{margin:0 0 6px;font-size:22px}.sub{font-size:13px;color:#7f97ad;mar
 /* home tile off-state */
 .tile.off{opacity:.45;pointer-events:none}.tile.off::after{content:"Disabled";position:absolute;inset:0;display:grid;place-items:center;background:rgba(3,12,22,.55);border-radius:14px;font-weight:800;color:#ff9d8f;font-size:14px}
 /* admin panel */
-.adstats{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}
-.adstat{flex:1;min-width:120px;padding:14px 18px;border-radius:14px;background:rgba(6,24,42,.75);border:1px solid var(--line)}.adsl{font-size:10px;font-weight:800;text-transform:uppercase;color:#6f9cc6;margin-bottom:4px}.adsv{font-size:22px;font-weight:800}
-.adtabs{display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:0}
-.adtab{height:38px;padding:0 18px;border:0;background:0;border-bottom:2px solid transparent;margin-bottom:-1px;color:#7f97ad;font:800 13px "Exo 2",sans-serif;cursor:pointer}.adtab.on{color:#3ee8a8;border-bottom-color:#3ee8a8}.adtab:hover{color:#fff}
-.adtbl{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}.adtbl>div{min-width:820px}
-.adr{display:grid;grid-template-columns:1.8fr 1fr 1.2fr 1fr 0.8fr 2.8fr;gap:8px;align-items:center;padding:10px 14px;font-size:12px;font-weight:700}
-.adr:not(.adh):nth-child(odd){background:rgba(15,50,80,.3)}.adh{background:rgba(8,32,52,.8);font-weight:800;color:#6f9cc6;border-radius:12px 12px 0 0;font-size:11px;text-transform:uppercase}
-.adname{display:flex;align-items:center;gap:8px;font-weight:800}.adac{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.adpill{font-style:normal;padding:2px 8px;border-radius:5px;font-size:10px;font-weight:800;background:rgba(70,100,130,.35);color:#9fb6cc}.adpill.adm{background:rgba(29,233,182,.2);color:#3ee8a8}.adpill.ban{background:rgba(200,60,60,.25);color:#ff8b7b}.adpill.ok{background:rgba(29,233,182,.12);color:#3ee8a8}
-.adform{max-width:620px}.adform .fld{display:flex;flex-direction:column;gap:6px}
+.adstats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:22px}
+@media(max-width:900px){.adstats{grid-template-columns:repeat(3,1fr)}}
+.adstat{padding:16px 18px;border-radius:14px;background:linear-gradient(180deg,rgba(8,32,52,.9),rgba(5,18,32,.9));border:1px solid rgba(90,150,180,.16)}
+.adsl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#6f9cc6;margin-bottom:6px}
+.adsv{font-size:24px;font-weight:800;color:#fff}
+.adtabs{display:flex;gap:4px;margin-bottom:20px;padding:4px;background:rgba(5,18,32,.8);border-radius:12px;border:1px solid rgba(90,150,180,.14)}
+.adtab{flex:1;height:36px;border:0;border-radius:9px;background:0;color:#7f97ad;font:800 13px "Exo 2",sans-serif;cursor:pointer;transition:.15s}
+.adtab:hover{color:#fff;background:rgba(29,233,182,.08)}.adtab.on{background:rgba(29,233,182,.15);color:#3ee8a8;box-shadow:inset 0 0 0 1px rgba(29,233,182,.3)}
+.adbd{border-radius:16px;background:linear-gradient(180deg,rgba(6,22,38,.85),rgba(4,14,24,.85));border:1px solid rgba(90,150,180,.14);padding:20px;overflow:hidden}
+.adtbl{overflow-x:auto;margin:-4px}
+.adtbl>div{min-width:900px}
+.adr{display:grid;grid-template-columns:1.6fr 0.9fr 1.1fr 0.9fr 0.7fr 2.6fr;gap:10px;align-items:center;padding:11px 16px;font-size:12px;font-weight:700;border-radius:10px}
+.adh{background:rgba(8,30,50,.9);font-weight:800;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#6f9cc6;border-radius:10px;margin-bottom:6px}
+.adr:not(.adh){border:1px solid rgba(90,150,180,.07);margin-bottom:4px;background:rgba(5,18,32,.5)}
+.adr:not(.adh):hover{background:rgba(10,34,56,.8);border-color:rgba(90,150,180,.18)}
+.adname{display:flex;align-items:center;gap:8px;font-weight:800;color:#fff}
+.adac{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.adbal{width:78px!important;height:28px!important;padding:0 8px!important;font-size:11px!important}
+.adpill{font-style:normal;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:.02em}
+.adpill{background:rgba(70,100,130,.3);color:#9fb6cc}
+.adpill.adm{background:rgba(29,233,182,.18);color:#3ee8a8;border:1px solid rgba(29,233,182,.3)}
+.adpill.ban{background:rgba(200,60,60,.2);color:#ff8b7b;border:1px solid rgba(200,60,60,.3)}
+.adpill.ok{background:rgba(29,233,182,.1);color:#5fd4b0}
+.adform{max-width:560px;display:flex;flex-direction:column;gap:4px}
+.adform .fld{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.adform hr{border:0;border-top:1px solid rgba(90,150,180,.15);margin:16px 0}
 .acct{display:flex;align-items:center}
+.dk.adsetbal{height:28px;padding:0 10px;font-size:10px;background:rgba(29,233,182,.15);color:#3ee8a8;border:1px solid rgba(29,233,182,.25)}
+.dk.adtogadm{height:28px;padding:0 8px;font-size:10px}
+.dk.adtogban{height:28px;padding:0 8px;font-size:10px}
+.dk.adkick{height:28px;padding:0 8px;font-size:10px;color:#ff9d8f}
+.dk.adkick:hover{background:rgba(200,60,60,.25);color:#ff6b5b}
