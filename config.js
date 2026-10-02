@@ -31,6 +31,8 @@
     return out;
   }
   var cur = deep(D, load());
+  /* Recovery: open the site with ?maintenance=off (e.g. index.html?maintenance=off) to switch maintenance off in this browser. */
+  try { if (/[?&]maintenance=off\b/.test(location.search)) { cur.maintenance = false; save(cur); } } catch (e) {}
   window.RBCFG = {
     defaults: D,
     all: function () { return cur; },
