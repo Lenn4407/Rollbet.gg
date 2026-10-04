@@ -75,7 +75,7 @@
   }
 
   function renderGames() {
-    var names = { battles: 'Case Battles', crossroad: 'Crossroad', crash: 'Crash', blackjack: 'Blackjack', mines: 'Mines', jackpot: 'Jackpot', duels: 'Dice Duels', upgrader: 'Upgrader', towers: 'Towers', cases: 'Cases (Unbox)' };
+    var names = { battles: 'Case Battles', crossroad: 'Crossroad', crash: 'Crash', blackjack: 'Blackjack', mines: 'Mines', jackpot: 'Roll', duels: 'Dice Duels', upgrader: 'Upgrader', towers: 'Towers', cases: 'Cases (Unbox)' };
     return '<div class="adform"><div class="lbl3">Enable / Disable Games</div>' +
       Object.keys(names).map(function (g) { return tog(names[g], 'games.' + g, window.RBCFG.get('games.' + g, 1)); }).join('') +
       '<div style="margin-top:16px"><button class="go2" id="ad-savegames">Save</button></div></div>';

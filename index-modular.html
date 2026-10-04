@@ -34,7 +34,7 @@
       <a class="logo" href="#top" aria-label="Rollbet"><span>R</span><img src="img/chip2.png" alt=""><span>LLBET</span></a>
       <div class="play">
         <button class="play-btn" id="play-btn" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="13" height="16" rx="2"/><path d="M17 5l4 1-3 15-1-.3z"/></svg><span>Play</span><svg class="caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5z"/></svg></button>
-        <div class="play-menu" id="play-menu" hidden><a href="#battles" data-game="battles">Battles</a><a href="#crossroad" data-game="crossroad">Crossroad</a><a href="#crash" data-game="crash">Crash</a><a href="#blackjack" data-game="blackjack">Blackjack</a><a href="#mines" data-game="mines">Mines</a><a href="#jackpot" data-game="jackpot">Jackpot</a><a href="#duels" data-game="duels">Duels</a><a href="#upgrader" data-game="upgrader">Upgrader</a><a href="#towers" data-game="towers">Towers</a><a href="#cases" data-game="cases">Cases</a></div>
+        <div class="play-menu" id="play-menu" hidden><a href="#battles" data-game="battles">Battles</a><a href="#crossroad" data-game="crossroad">Crossroad</a><a href="#crash" data-game="crash">Crash</a><a href="#blackjack" data-game="blackjack">Blackjack</a><a href="#mines" data-game="mines">Mines</a><a href="#jackpot" data-game="jackpot">Roll</a><a href="#duels" data-game="duels">Duels</a><a href="#upgrader" data-game="upgrader">Upgrader</a><a href="#towers" data-game="towers">Towers</a><a href="#cases" data-game="cases">Cases</a></div>
       </div>
     </div>
     <div class="bar-m">
@@ -68,7 +68,7 @@
 <a class="tile" href="#crash" data-game="crash" aria-label="Play Crash"><span class="art"><img src="img/t_crash.jpg" alt="Crash"></span></a>
 <a class="tile" href="#blackjack" data-game="blackjack" aria-label="Play Blackjack"><span class="art"><img src="img/t_blackjack.jpg" alt="Blackjack"></span></a>
 <a class="tile" href="#mines" data-game="mines" aria-label="Play Mines"><span class="art"><img src="img/t_mines.jpg" alt="Mines"></span></a>
-<a class="tile" href="#jackpot" data-game="jackpot" aria-label="Play Jackpot"><span class="art"><img src="img/t_jackpot.jpg" alt="Jackpot"></span></a>
+<a class="tile" href="#jackpot" data-game="jackpot" aria-label="Play Roll"><span class="art"><img src="img/t_jackpot.jpg" alt="Roll"></span></a>
 <a class="tile" href="#duels" data-game="duels" aria-label="Play Duels"><span class="art"><img src="img/t_duels.jpg" alt="Duels"></span></a>
 <a class="tile" href="#upgrader" data-game="upgrader" aria-label="Play Upgrader"><span class="art"><img src="img/t_upgrader.jpg" alt="Slide"></span></a>
 <a class="tile" href="#towers" data-game="towers" aria-label="Play Towers"><span class="art"><img src="img/g_towers.jpg" alt="Towers"></span></a>
@@ -107,6 +107,7 @@
 <section class="home gm" data-view="jackpot" hidden aria-label="jackpot"></section>
 <section class="home gm" data-view="cases" hidden aria-label="cases"></section>
 <section class="home gm" data-view="towers" hidden aria-label="towers"></section>
+<section class="home gm wl" data-view="wallet" hidden aria-label="wallet"></section>
 <section class="home admin" data-view="admin" hidden aria-label="admin"></section>
 <dialog id="login-dlg" class="lg">
   <button type="button" class="lgx" data-close aria-label="Close">&times;</button>
@@ -173,4 +174,8 @@
 <script src="js/more.js"></script>
 <script src="js/admin.js"></script>
 <script src="js/upgrades.js"></script>
+<script src="js/wallet.js"></script>
+<script src="js/road.js"></script>
+<script src="js/roll.js"></script>
+<script src="js/blackjack.js"></script>
 </body></html>

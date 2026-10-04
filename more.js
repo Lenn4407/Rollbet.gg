@@ -11,6 +11,7 @@
     return '<div class="r"><span class="g"><i class="mi"></i>' + game + '</span><span class="u"><i class="av-s"></i>Crazno</span><span>' + (d.getMonth() + 1) + '/' + d.getDate() + '/' + d.getFullYear() + ', ' + d.toLocaleTimeString('en-US') + '</span><span class="gm">' + GEM + hf(b) + '</span><span class="' + (m >= 2 ? 'win' : '') + '">' + m.toFixed(2) + 'x</span><span class="gm ' + (p >= 0 ? 'up' : 'dn') + '">' + GEM + (p >= 0 ? '+' : '-') + hf(Math.abs(p)) + '</span></div>';
   }
   var HEAD = '<div class="r head"><span>Game</span><span>User</span><span>Time</span><span>Bet amount</span><span>Multiplier</span><span>Payout</span></div>';
+  window.RBUI = { amtBox: amtBox, setAmt: setAmt, row: row, HEAD: HEAD, GEM: GEM };
 
   /* ================= CRASH ================= */
   var RATE = RBCFG.get('crashRate', 0.12), C = { ph: 'wait', end: Date.now() + 6000, start: 0, cp: 1, m: 1, hist: [], bets: [], placed: 0, bet: 0, cashed: 0, autoV: 0, amt: '100.00', auto: '', hh: '', bn: -1 };
@@ -36,10 +37,12 @@
     if (C.ph !== 'wait') {
       var el = C.ph === 'run' ? (Date.now() - C.start) / 1000 : Math.log(C.cp) / RATE, Tm = Math.max(6, el * 1.12), Mm = Math.max(2, C.m * 1.15), pts = [], col = crashed ? '255,90,70' : '29,233,182';
       for (i = 0; i <= 60; i++) { var t = el * i / 60; pts.push([pad + t / Tm * (w - 2 * pad), h - pad - (Math.exp(RATE * t) - 1) / (Mm - 1) * (h - 2 * pad)]); }
+      if (!window.RBCrashFx) {
       x.beginPath(); pts.forEach(function (p, k) { if (k) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); });
       x.lineWidth = 2; x.lineJoin = 'round'; x.strokeStyle = 'rgb(' + col + ')'; x.shadowColor = 'rgb(' + col + ')'; x.shadowBlur = 18; x.stroke(); x.shadowBlur = 0;
       x.lineTo(pts[60][0], h - pad); x.lineTo(pts[0][0], h - pad); x.closePath();
       var gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(' + col + ',.3)'); gr.addColorStop(1, 'rgba(' + col + ',0)'); x.fillStyle = gr; x.fill();
+      }
           }
     if (window.RBCrashFx) RBCrashFx(x, C.ph === 'wait' ? null : pts, C, w, h, crashed);
     var left = Math.max(0, (C.end - Date.now()) / 1000), big = C.ph === 'wait' ? left.toFixed(1) + 's' : C.m.toFixed(2) + 'x';
@@ -52,11 +55,12 @@
     if (b.textContent !== lab) b.textContent = lab; b.disabled = dis;
     var hh = C.hist.map(function (v) { return '<span class="hc' + (v < 2 ? ' l' : '') + '">' + v.toFixed(2) + 'x</span>'; }).join('');
     if (hh !== C.hh) { C.hh = hh; q('#cr-hist').innerHTML = hh; }
+    var pn = q('#cr-pn'); if (pn) { pn.textContent = C.placed ? 1 : 0; q('#cr-pt').innerHTML = C.placed ? pc(C.bet) : ''; var stt = !C.placed ? '' : C.cashed ? 'CASHED' : C.ph === 'crash' ? 'BUSTED' : C.ph === 'wait' ? 'READY' : 'FLYING', pl = C.placed ? '<div class="pr"><i class="av-s"></i><b>You</b><em class="st ' + stt.toLowerCase() + '">' + stt + '</em>' + pc(C.bet) + '</div>' : '<div class="empty" style="padding:10px">No players yet.</div>'; if (pl !== C.pl) { C.pl = pl; q('#cr-pl').innerHTML = pl; } }
     if (C.bets.length !== C.bn) { C.bn = C.bets.length; q('#cr-rows').innerHTML = C.bets.length ? C.bets.slice(0, 12).map(function (r) { return row('Crash', r.t, r.bet, r.m, r.p); }).join('') : '<div class="empty">No bets yet. Place a bet before the round starts.</div>'; }
   }
   V.crash = function () {
-    sec('crash').innerHTML = '<div class="cr-wrap"><div class="m-panel">' + amtBox('cr-amt', C.amt, 'cra') + '<label class="fld">Auto Cashout<span class="amt"><input id="cr-auto" placeholder="0.00" value="' + esc(C.auto) + '" inputmode="decimal" aria-label="Auto cashout"><span style="color:#3f6f96;font-weight:800;padding-right:8px">x</span></span></label><button type="button" class="go" id="cr-go" data-act="crgo">Place Bet</button></div><div class="cr-board"><div class="hist" id="cr-hist"></div><canvas id="cr-canvas"></canvas><div class="cr-mult" id="cr-mult"></div></div><div class="m-bets" style="grid-column:1/-1"><div class="tabs"><button type="button" class="on">My Bets</button></div><div class="tbl">' + HEAD + '<div id="cr-rows"></div></div></div></div>';
-    C.hh = ''; C.bn = -1; cPaint();
+    sec('crash').innerHTML = '<div class="cr-wrap"><div class="m-panel cr-panel"><div class="cr-tabs"><button type="button" class="on" data-act="crtab" data-k="m">Manual</button><button type="button" data-act="crtab" data-k="a">Automatic</button></div><div class="cr-tools"><button type="button" data-act="crfair">Fairness</button><button type="button" data-act="crmute" id="cr-mute">Mute</button></div>' + amtBox('cr-amt', C.amt, 'cra') + '<label class="fld">Auto Cashout<span class="amt"><input id="cr-auto" placeholder="0.00" value="' + esc(C.auto) + '" inputmode="decimal" aria-label="Auto cashout"><span style="color:#3f6f96;font-weight:800;padding-right:8px">x</span></span></label><button type="button" class="go" id="cr-go" data-act="crgo">Place Bet</button><div class="cr-play"><div class="cp-h"><span><b id="cr-pn">0</b> Playing</span><span id="cr-pt"></span></div><div id="cr-pl"></div></div></div><div class="cr-col"><div class="cr-board"><canvas id="cr-canvas"></canvas><div class="cr-mult" id="cr-mult"></div></div><div class="hist" id="cr-hist"></div></div><div class="m-bets" style="grid-column:1/-1"><div class="tabs"><button type="button" class="on">My Bets</button></div><div class="tbl">' + HEAD + '<div id="cr-rows"></div></div></div></div>';
+    C.hh = ''; C.bn = -1; C.pl = ''; cPaint();
   };
   A.cra = function (a) { setAmt('cr-amt', a.dataset.a); C.amt = q('#cr-amt').value; };
   A.crgo = function () {
