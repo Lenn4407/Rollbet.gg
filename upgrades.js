@@ -72,18 +72,21 @@
     function synth() { if (ctx) return; ctx = AC(); if (!ctx) return; master = ctx.createGain(); master.gain.value = muted ? 0 : .3; master.connect(ctx.destination); nxt = ctx.currentTime + .05; timer = setInterval(sched, 25); }
     function start() {
       if (on) return; on = 1; btn(1);
-      try { el = new Audio('audio/bgm.mp3'); el.loop = true; el.volume = .35; el.muted = muted; el.addEventListener('error', function () { el = null; synth(); }); var p = el.play(); if (p && p.catch) p.catch(function () { el = null; synth(); }); } catch (e) { el = null; synth(); }
+      try { el = new Audio('audio/crash.mp3'); el.loop = true; el.volume = .35; el.muted = muted; el.addEventListener('error', function () { el = null; synth(); }); var p = el.play(); if (p && p.catch) p.catch(function () { el = null; synth(); }); } catch (e) { el = null; synth(); }
     }
     function stop() { if (!on) return; on = 0; btn(0); if (el) { el.pause(); el = null; } if (timer) { clearInterval(timer); timer = null; } if (ctx && master) { master.disconnect(); ctx = null; master = null; step = 0; } }
     function toggle() { muted = !muted; try { localStorage.setItem('rb_mute', muted ? '1' : '0'); } catch (e) {} if (master) master.gain.value = muted ? 0 : .3; if (el) el.muted = muted; btn(on); var m = q('#cr-mute'); if (m) m.textContent = muted ? 'Unmute' : 'Mute'; return muted; }
     function btn(show) { var b = q('#bgm-btn'); if (!b) { doc.body.insertAdjacentHTML('beforeend', '<button id="bgm-btn" type="button" aria-label="Toggle music"></button>'); b = q('#bgm-btn'); b.addEventListener('click', toggle); } b.hidden = !show; b.className = muted ? 'off' : ''; b.innerHTML = muted ? '&#128263;' : '&#127925;'; }
-    return { start: start, stop: stop, toggle: toggle, muted: function () { return muted; } };
+    function resume() { if (!on) return; try { if (el && el.paused) { var p = el.play(); if (p && p.catch) p.catch(function () {}); } if (ctx && ctx.state === 'suspended') ctx.resume(); } catch (e) {} }
+    return { resume: resume, start: start, stop: stop, toggle: toggle, muted: function () { return muted; } };
   })();
   window.RBMusic = MU;
-  var GAMEV = ['battles', 'crossroad', 'crash', 'blackjack', 'mines', 'jackpot', 'duels', 'upgrader', 'towers', 'cases'];
   function curView() { return location.hash.slice(1).split('/')[0]; }
-  doc.addEventListener('click', function (e) { var a = e.target.closest('[data-act]'); if (a && GAMEV.indexOf(curView()) > -1 && !/^(drops|crmute|crtab|crfair|rda|cra|rdd)$/.test(a.dataset.act)) MU.start(); }, true);
-  window.addEventListener('hashchange', function () { if (GAMEV.indexOf(curView()) === -1) MU.stop(); });
+  /* music plays on Crash only */
+  function kick() { try { var c = AC(); if (c && c.state === 'suspended') c.resume(); } catch (e) {} MU.start(); MU.resume(); }
+  doc.addEventListener('click', function (e) { if (curView() === 'crash' && !e.target.closest('#bgm-btn,[data-act="crmute"]')) kick(); }, true);
+  window.addEventListener('hashchange', function () { if (curView() === 'crash') setTimeout(function () { MU.start(); }, 50); else MU.stop(); });
+  if (curView() === 'crash') setTimeout(function () { MU.start(); }, 300);
   RB.A.crmute = function () { MU.toggle(); };
   RB.A.crtab = function (a) { if (a.dataset.k === 'a') RB.toast('Automatic mode is not available in this demo.'); };
   RB.A.crfair = function () { RB.toast('Results use your browser\u2019s secure random generator.'); };

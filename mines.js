@@ -11,11 +11,20 @@
   function hf(n) { var p = f2(n).split('.'); return p[0] + '.<small>' + p[1] + '</small>'; }
   function fl(n) { return Math.floor(n * 100 + 1e-9) / 100; }
   function rnd(n) { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
-  function beep(f, d) {
+  function beep(f, d, type, v) {
     if (muted) return;
-    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.value = .05;
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+      var o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(v || .05, ac.currentTime); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d);
       o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch (e) {}
+  }
+  function whoosh() { for (var i = 0; i < 6; i++) setTimeout(function (k) { beep(300 + k * 110, .05, 'triangle', .025); }.bind(null, i), i * 38); }
+  function chime(k) { beep(560 + k * 38, .12, 'triangle', .06); setTimeout(function () { beep(840 + k * 50, .16, 'sine', .05); }, 70); }
+  function boom() {
+    if (muted) return;
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); var n = Math.floor(ac.sampleRate * .45), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0), i;
+      for (i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.2);
+      var src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = buf; f.type = 'lowpass'; f.frequency.value = 700; g.gain.value = .5; src.connect(f); f.connect(g); g.connect(ac.destination); src.start(); } catch (e) {}
+    beep(80, .4, 'sine', .22);
   }
   function cells() { return +$('m-grid').value * +$('m-grid').value; }
   function raw(k, T, M) { var m = EDGE_(); for (var i = 0; i < k; i++) m *= (T - i) / (T - M - i); return m; }
@@ -29,7 +38,10 @@
   }
   function board() {
     var n = +$('m-grid').value, el = $('m-cells'); el.style.setProperty('--n', n); el.innerHTML = '';
-    for (var i = 0; i < n * n; i++) { var c = document.createElement('button'); c.type = 'button'; c.className = 'cell'; c.dataset.i = i; c.setAttribute('aria-label', 'Tile ' + (i + 1)); el.appendChild(c); }
+    for (var i = 0; i < n * n; i++) {
+      var c = document.createElement('button'); c.type = 'button'; c.className = 'cell'; c.dataset.i = i; c.setAttribute('aria-label', 'Tile ' + (i + 1));
+      c.style.setProperty('--d', (i % n) + Math.floor(i / n)); c.innerHTML = '<span class="orb"></span><i class="logo"></i><i class="skull"></i>'; el.appendChild(c);
+    }
   }
   function lock(on) { ['m-bet', 'm-grid', 'm-mines'].forEach(function (i) { $(i).disabled = on; }); document.querySelectorAll('[data-a]').forEach(function (b) { b.disabled = on; }); }
   function ui() {
@@ -39,16 +51,20 @@
     $('m-cash').innerHTML = '<span>' + f2(cash) + '</span><em>' + (k ? mx(raw(k, T, M)) : '0x') + '</em>';
     $('m-next').innerHTML = '<span>' + f2(nx) + '</span><em>' + (k < T - M ? mx(raw(k + 1, T, M)) : '-') + '</em>';
     $('m-go').textContent = playing ? 'Cash Out' : (G ? 'Mine Again' : 'Place Bet');
-    $('m-go').disabled = playing && !k;
+    $('m-go').disabled = playing && (!k || G.busy);
     $('m-random').disabled = !playing;
+    $('m-cells').classList.toggle('live', !!playing);
+    var lv = $('m-live'); if (lv) { if (playing && k) { var mm = mx(raw(k, T, M)), nm = '<b>' + mm + '</b><small>' + f2(cash) + '</small>'; if (lv.dataset.v !== mm) { lv.dataset.v = mm; lv.innerHTML = nm; lv.hidden = false; lv.classList.remove('pop'); void lv.offsetWidth; lv.classList.add('pop'); } } else { lv.hidden = true; lv.dataset.v = ''; } }
   }
   function burst(c, cls) {
-    for (var i = 0; i < 9; i++) {
-      var s = document.createElement('i'), a = i / 9 * 6.283 + Math.random() * .6, d = 30 + Math.random() * 26;
-      s.className = 'spk ' + (cls || ''); s.style.setProperty('--dx', Math.cos(a) * d + 'px'); s.style.setProperty('--dy', Math.sin(a) * d + 'px'); c.appendChild(s);
+    var n = cls === 'red' ? 14 : 12, i;
+    for (i = 0; i < n; i++) {
+      var s = document.createElement('i'), a = i / n * 6.283 + Math.random() * .6, d = 38 + Math.random() * 40;
+      s.className = 'spk ' + (cls || '') + (i % 4 === 0 && cls !== 'red' ? ' gm' : ''); s.style.setProperty('--dx', Math.cos(a) * d + 'px'); s.style.setProperty('--dy', Math.sin(a) * d - 8 + 'px'); c.appendChild(s);
     }
-    setTimeout(function () { Array.prototype.forEach.call(c.querySelectorAll('.spk'), function (e) { e.remove(); }); }, 800);
+    setTimeout(function () { Array.prototype.forEach.call(c.querySelectorAll('.spk'), function (e) { e.remove(); }); }, 900);
   }
+  function mpop(c, txt) { var e = document.createElement('b'); e.className = 'mpop'; e.textContent = txt; c.appendChild(e); setTimeout(function () { e.remove(); }, 950); }
   function shake() {
     var b = document.querySelector('.m-board'); b.classList.remove('shake', 'flash'); void b.offsetWidth; b.classList.add('shake', 'flash');
     setTimeout(function () { b.classList.remove('shake', 'flash'); }, 700);
@@ -64,22 +80,30 @@
     G = { bet: b, T: T, M: M, mines: a.slice(0, M), open: [], over: false };
     board(); $('m-res').hidden = true; lock(true); ui();
   }
+  var SPIN = 520;
   function pick(i) {
-    if (!G || G.over || G.open.indexOf(i) > -1) return;
-    var c = $('m-cells').children[i];
-    if (G.mines.indexOf(i) > -1) { c.classList.add('mine', 'hit'); burst(c, 'red'); shake(); end(false); return; }
-    G.open.push(i); c.classList.add('safe'); burst(c); beep(480 + G.open.length * 35, .08);
-    if (G.open.length === G.T - G.M) end(true, true); else ui();
+    if (!G || G.over || G.busy || G.open.indexOf(i) > -1) return;
+    var c = $('m-cells').children[i]; if (c.classList.contains('spin')) return;
+    c.classList.add('spin'); whoosh();
+    if (G.mines.indexOf(i) > -1) {
+      G.busy = true; var g = G;
+      setTimeout(function () { c.classList.remove('spin'); c.classList.add('mine', 'hit'); burst(c, 'red'); shake(); boom(); if (G === g) end(false); }, SPIN + 40);
+      return;
+    }
+    G.open.push(i); var k = G.open.length, T = G.T, M = G.M, m = raw(k, T, M), clear = k === T - M;
+    ui();
+    setTimeout(function () { c.classList.remove('spin'); c.classList.add('safe'); burst(c); mpop(c, mx(m)); chime(k); }, SPIN);
+    if (clear) end(true, true);
   }
   function end(win, clear) {
     G.over = true; var k = G.open.length, m = win ? raw(k, G.T, G.M) : 0, pay = win ? fl(G.bet * m) : 0;
     if (win) setBal(bal() + pay);
     var g = G, kk = 0, cs = $('m-cells').children, delay;
     Array.prototype.forEach.call(cs, function (c, i) {
-      if (c.classList.contains('safe') || c.classList.contains('hit')) return;
-      setTimeout(function () { c.classList.add(g.mines.indexOf(i) > -1 ? 'mine' : 'dim'); }, 120 + (kk++) * 40);
+      if (c.classList.contains('safe') || c.classList.contains('hit') || c.classList.contains('spin')) return;
+      setTimeout(function () { c.classList.add(g.mines.indexOf(i) > -1 ? 'mine' : 'dim'); }, SPIN + 60 + (kk++) * 45);
     });
-    delay = Math.min(900, 250 + kk * 40);
+    delay = Math.min(1300, SPIN + 300 + kk * 45);
     S.hist.unshift({ t: Date.now(), bet: G.bet, m: fl(m), p: fl(pay - G.bet) });
     S.hist = S.hist.slice(0, 60); save();
     if (window.RBAuth) RBAuth.record('Mines', G.bet, fl(m), fl(pay - G.bet));
@@ -89,7 +113,7 @@
     $('r-t').textContent = win ? (clear ? 'You Cleared The Mines' : 'You Cashed Out') : 'You Hit A Mine';
     $('r-p').innerHTML = win ? 'You Successfully Mined <b>' + k + '</b> Tiles And You Won ' + gem + '<b>' + f2(pay) + '</b>' : 'You Lost ' + gem + '<b>' + f2(G.bet) + '</b>';
     setTimeout(function () { if (G === g) r.hidden = false; }, delay);
-    beep(win ? 880 : 130, win ? .2 : .35);
+    if (win) { beep(880, .2, 'triangle', .06); setTimeout(function () { beep(1175, .3, 'triangle', .05); }, 120); }
     lock(false); ui(); bets();
   }
   function bets() {
@@ -102,10 +126,10 @@
     }).join('') : '<div class="empty">No bets here yet. Play a round and it shows up.</div>';
   }
   $('m-cells').addEventListener('click', function (e) { var c = e.target.closest('.cell'); if (c) pick(+c.dataset.i); });
-  $('m-go').addEventListener('click', function () { if (G && !G.over) end(true, false); else start(); });
+  $('m-go').addEventListener('click', function () { if (G && G.busy) return; if (G && !G.over) end(true, false); else start(); });
   $('r-again').addEventListener('click', start);
   $('m-random').addEventListener('click', function () {
-    var f = []; for (var i = 0; i < G.T; i++) if (G.open.indexOf(i) < 0) f.push(i);
+    if (!G || G.busy) return; var f = []; for (var i = 0; i < G.T; i++) if (G.open.indexOf(i) < 0 && !$('m-cells').children[i].classList.contains('spin')) f.push(i);
     if (f.length) pick(f[rnd(f.length)]);
   });
   document.querySelectorAll('[data-a]').forEach(function (b) {
