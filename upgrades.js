@@ -8,15 +8,20 @@
 
   /* ================= MORE CASES (cheap -> very expensive) ================= */
   var EXTRA = [['Pocket Change', 500], ['Starter Crate', 1200], ['Lucky Penny', 2500], ['Rookie Box', 4900], ['Pixel Pack', 7500], ['Neon Nights', 11000], ['Royal Vault', 52000], ['Dragon Hoard', 68000], ['Mythic Relics', 85000], ['Diamond Dynasty', 120000], ['Galaxy Elite', 175000], ['Emperor\u2019s Fortune', 250000],
-    ['Penny Pouch', 250], ['Bronze Bucket', 800], ['Mini Mystery', 1500], ['Tiny Treasure', 3000], ['Lucky Clover', 6000], ['Cyber Crate', 15000], ['Arctic Cache', 22000], ['Volcano Vault', 33000], ['Platinum Prestige', 95000], ['Oblivion Box', 140000], ['Celestial Chest', 200000], ['Titan\u2019s Trove', 320000], ['Black Market', 450000], ['Infinity Vault', 700000], ['God Tier Crate', 1000000]];
+    ['Penny Pouch', 250], ['Bronze Bucket', 800], ['Mini Mystery', 1500], ['Tiny Treasure', 3000], ['Lucky Clover', 6000], ['Cyber Crate', 15000], ['Arctic Cache', 22000], ['Volcano Vault', 33000], ['Platinum Prestige', 95000], ['Oblivion Box', 140000], ['Celestial Chest', 200000], ['Titan\u2019s Trove', 320000], ['Black Market', 450000], ['Infinity Vault', 700000], ['God Tier Crate', 1000000],
+    ['Dust Bin', 50], ['Spare Change', 100], ['Sock Drawer', 150], ['Penny Jar', 350], ['Rusty Chest', 650], ['Garage Sale', 900], ['Lunch Money', 1800], ['Pocket Lint', 2200], ['Bargain Bin', 3500], ['Loose Coins', 4200], ['Thrift Haul', 5500], ['Coin Toss', 6800], ['Mystery Sack', 8500], ['Gift Wrap', 9500], ['Daily Drop', 12500],
+    ['Gilded Vault', 150000], ['Obsidian Cache', 185000], ['Solar Flare', 225000], ['Midas Touch', 275000], ['Whale Watch', 350000], ['Dragon Emperor', 400000], ['Crown Jewels', 525000], ['Quantum Crate', 650000], ['Black Hole', 800000], ['Zeus Armory', 950000], ['Pharaoh Tomb', 1250000], ['Atlantis', 1600000], ['Kraken\u2019s Hoard', 2000000], ['Infinity War Chest', 3000000], ['Mythic Mega Box', 5000000]];
+  var XITEMS = [['Rusty Spoon', 150], ['Wooden Buckler', 320], ['Plain Cap', 480], ['Tin Crown', 700], ['Pixel Sword', 950], ['Lucky Socks', 1200], ['Neon Visor', 1650], ['Coder Hoodie', 2100], ['Bubble Wand', 2800], ['Retro Boombox', 3500], ['Jade Mask', 4300], ['Frost Katana', 5200], ['Solar Halo', 6400], ['Candy Cane Axe', 7800], ['Ghost Lantern', 9300], ['Ninja Hood', 11500], ['Magma Gauntlets', 13800], ['Starlight Wings', 16500], ['Cyber Katana', 19800], ['Royal Scepter', 24000], ['Void Walker', 28500], ['Phoenix Feather', 32000], ['Dragon Helm', 46000], ['Gilded Fedora', 52000], ['Storm Hammer', 60000], ['Shadow Cloak', 69000], ['Crystal Dominus', 78000], ['Plasma Rifle', 89000], ['Tesla Wings', 99000], ['Obsidian Crown', 115000], ['Celestial Blade', 135000], ['Golden Antlers', 155000], ['Eternal Flame', 180000], ['Warlord Armor', 210000], ['Galaxy Fedora', 245000], ['Mythic Aegis', 285000], ['Titan Gauntlet', 330000], ['Lunar Scythe', 380000], ['Emperor Halo', 430000], ['Infinity Gauntlet', 500000]];
   var og = RBCFG.get;
   RBCFG.get = function (p, fb) {
     var v = og.call(RBCFG, p, fb);
+    if (p === 'items' && Array.isArray(v) && v.length < 30) return v.concat(XITEMS.map(function (e, i) { return [e[0], e[1], 'im' + (14 + i)]; }));
     if (p === 'cases' && Array.isArray(v)) return v.slice(0, 10).concat(EXTRA.map(function (e, i) { return [e[0], e[1], 'ch' + (10 + i)]; }));
     return v;
   };
   var st = doc.createElement('style'), css = '', pr = doc.createElement('i'); doc.body.appendChild(pr);
-  for (var i = 10; i < 10 + EXTRA.length; i++) { pr.className = 'cimg ch' + (i % 10); var bg = getComputedStyle(pr).backgroundImage; css += '.ch' + i + '{background-image:' + bg + ';filter:hue-rotate(' + ((i - 9) * 47 % 360) + 'deg) saturate(' + (1 + (i % 4) * .12) + ') brightness(' + (.92 + (i % 3) * .08) + ')}'; }
+  for (var i = 10; i < 10 + EXTRA.length; i++) { pr.className = 'cimg ch' + (i % 10); var bg = getComputedStyle(pr).backgroundImage; css += '.ch' + i + '{background-image:' + bg + ';filter:hue-rotate(' + (i * 47 % 360) + 'deg) saturate(' + (.9 + (i % 5) * .15) + ') brightness(' + (.92 + (i % 3) * .07) + ')}'; }
+  for (i = 0; i < XITEMS.length; i++) { pr.className = 'im im' + (i % 14); var bg2 = getComputedStyle(pr).backgroundImage; css += '.im' + (14 + i) + '{background-image:' + bg2 + ';filter:hue-rotate(' + ((i + 1) * 37 % 360) + 'deg) saturate(' + (1 + (i % 4) * .1) + ')}'; }
   pr.remove(); st.textContent = css; doc.head.appendChild(st);
 
   /* ================= DROP TABLES (shown odds == real odds) ================= */
@@ -160,56 +165,6 @@
     else { cat.className = 'cr-cat'; cat.style.transform = 'rotate(' + ang + 'deg)'; cat.style.left = tip[0] - 28 + 'px'; cat.style.top = tip[1] - 36 + 'px'; }
   };
 
-  /* ================= CASE BATTLES: room, reels, results ================= */
-  var BOTN = ['Bombaclat', 'Meek Mill', '9/Eleven', 'NightOwl', 'Zeke', 'LuckyLu', 'Wrex', 'Koala', 'Blorp', 'Doge'];
-  function kfmt(n) { return n >= 1000 ? (n / 1000).toFixed(3) + 'k' : String(Math.round(n)); }
-  function count(el, a, b, ms) { var t0 = Date.now(); (function tick() { var f = Math.min(1, (Date.now() - t0) / ms); if (el) el.textContent = kfmt(a + (b - a) * f); if (f < 1 && el && el.isConnected) requestAnimationFrame(tick); })(); }
-  function confetti(host) { var w = doc.createElement('div'); w.className = 'br-cf'; var cl = ['#ff3df2', '#2be39a', '#ffe14d', '#4aa3ff', '#ff5a4a', '#b46bff'], h = ''; for (var i = 0; i < 90; i++) h += '<i style="left:' + rf() * 100 + '%;background:' + cl[i % 6] + ';animation-delay:' + rf() * .8 + 's;animation-duration:' + (1.8 + rf() * 1.6) + 's;--sx:' + ((rf() - .5) * 120) + 'px"></i>'; w.innerHTML = h; host.appendChild(w); setTimeout(function () { w.remove(); }, 4200); }
-  window.RBBattleSpin = function (b) {
-    var IT = RB.IT_(), n = b.n, R = b.RR.length, dead = 0, i, joined = [1], names = ['You'], tot = [], pool = BOTN.slice().sort(function () { return rf() - .5; });
-    var old = q('#bt-dlg'); if (old) old.remove(); doc.body.insertAdjacentHTML('beforeend', '<dialog id="bt-dlg" class="br"></dialog>'); var d = q('#bt-dlg');
-    var cost = b.cases.reduce(function (a, c) { return a + c[1]; }, 0) * n, cols = '', dots = '', cs = '';
-    for (i = 0; i < n; i++) { tot.push(0); cols += '<div class="br-c" id="bc' + i + '"><div class="br-ph" id="bp' + i + '"></div><div class="br-body" id="bb' + i + '"></div></div>'; }
-    for (i = 0; i < R; i++) { dots += '<i id="bd' + i + '"></i>'; cs += '<button type="button" class="br-cs" id="bs' + i + '" data-bt="drops" data-i="' + (b.ci ? b.ci[i] : 0) + '">' + (b.ci ? RB.chest(b.ci[i]) : '<i class="cimg ph"></i>') + '</button>'; }
-    d.innerHTML = '<div class="br-top"><button class="br-back" id="bt-x" type="button">&lsaquo; Back to lobby</button><div class="br-mid"><b id="bt-ttl"></b><span class="br-dots">' + dots + '</span></div><div class="br-tl"><button type="button" data-bt="link">&#128279;</button><button type="button" data-bt="fair">Fairness</button></div></div><div class="br-info"><span class="br-mode">' + esc(b.mode || '') + '</span><div class="br-cases">' + cs + '</div><span class="br-tv">Total Value ' + pc(cost) + '</span></div><div class="br-cols" style="--n:' + n + '">' + cols + '</div>';
-    d.showModal(); var ttl = q('#bt-ttl');
-    function paintHead(p) { var e = q('#bp' + p), nm = names[p]; e.innerHTML = joined[p] ? RB.av(nm, p) + '<b>' + esc(nm) + '</b><span class="br-tot" id="bt' + p + '">' + kfmt(tot[p]) + '</span>' : '<i class="br-spin"></i><b>...</b><span class="br-tot">0</span>'; }
-    function setTitle(t) { ttl.textContent = t; }
-    function nj() { return joined.filter(Boolean).length; }
-    for (i = 0; i < n; i++) { paintHead(i); q('#bb' + i).innerHTML = i ? '<button type="button" class="br-call" data-bt="call" data-i="' + i + '">Call Bot</button>' : '<div class="br-rdy"><i>&#10003;</i><span>Player Ready</span></div>'; }
-    setTitle('Waiting For Players (1/' + n + ')');
-    function callBot(p) { if (dead || joined[p]) return; joined[p] = 1; names[p] = pool[p % pool.length]; paintHead(p); q('#bb' + p).innerHTML = '<div class="br-rdy"><i>&#10003;</i><span>Bot Ready</span></div>'; setTitle('Waiting For Players (' + nj() + '/' + n + ')'); beep(520 + p * 70, .08); if (nj() === n) setTimeout(countdown, 500); }
-    function countdown() { var c = 3; (function tick() { if (dead) return; if (c === 0) { spin(0); return; } setTitle('Starting in ' + c + '...'); beep(400 + (3 - c) * 120, .12); c--; setTimeout(tick, 650); })(); }
-    d.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-bt]'); if (!t) return; var k = t.dataset.bt;
-      if (k === 'call') callBot(+t.dataset.i); else if (k === 'drops') showDrops(+t.dataset.i, d); else if (k === 'fair') RB.toast('Results use your browser\u2019s secure random generator.'); else if (k === 'link') RB.toast('Demo battle \u2014 nothing to share.'); else if (k === 'rec') { d.close(); RB.recreate(b.ci, b.mode); }
-    });
-    d.addEventListener('close', function () { dead = 1; if (!b.replay && !b.done) { b.done = 1; b.pay && b.pay(); } d.remove(); });
-    q('#bt-x').onclick = function () { d.close(); };
-    for (i = 1; i < n; i++) setTimeout(function (p) { callBot(p); }.bind(null, i), 500 + i * 520);
-    function spin(round) {
-      if (dead) return; if (round >= R) return fin();
-      setTitle('Battle (' + (round + 1) + '/' + R + ')'); var price = b.cases[round][1], ci = b.ci ? b.ci[round] : null, p;
-      for (var s = 0; s < R; s++) { var bs = q('#bs' + s); if (bs) bs.classList.toggle('on', s === round); }
-      for (p = 0; p < n; p++) (function (p) {
-        var body = q('#bb' + p), v = b.RR[round][p], win = 34, it = b.RI ? b.RI[round][p] : rnd(IT.length), good = v / price >= 3, h = '', k;
-        for (k = 0; k < 40; k++) { var fd = ci != null ? pull(ci) : { i: rnd(IT.length), v: price, k: 4 }, vv = k === win ? v : fd.v, ii = k === win ? it : fd.i, kk = k === win ? Math.max(0, 4 - Math.round(Math.min(4, Math.log(v / price * 2.4 + .1) / Math.log(2.6)))) : fd.k; h += '<div class="br-t" style="--rc:' + RC[kk] + '">' + RB.itemArt(ii) + '<b>' + f2(vv) + '</b></div>'; }
-        body.innerHTML = '<div class="br-reel"><div class="br-tr" id="btr' + p + '">' + h + '</div></div>';
-        var tr = q('#btr' + p), dur = 3 + p * .35; void tr.offsetWidth;
-        tr.style.transition = 'transform ' + dur + 's cubic-bezier(.1,.7,.1,1)'; tr.style.transform = 'translateY(-' + ((win - 1) * 96) + 'px)';
-        setTimeout(function () {
-          if (dead) return; var from = tot[p]; tot[p] += (!b.term || round === R - 1) ? v : 0; count(q('#bt' + p), from, tot[p], 600); beep(600 + p * 80, .12);
-          var rl = body.querySelector('.br-reel'); if (rl) { rl.classList.add('hit'); if (good) { rl.insertAdjacentHTML('beforeend', '<i class="br-logo"></i>'); beep(988, .3, .06); setTimeout(function () { beep(1318, .3, .05); }, 140); setTimeout(function () { var l = rl.querySelector('.br-logo'); if (l) l.remove(); }, 2300); } }
-        }, dur * 1000 + 100);
-      })(p);
-      setTimeout(function () { var bd = q('#bd' + round); if (bd) bd.classList.add('ok'); spin(round + 1); }, 3000 + n * 350 + 1500);
-    }
-    function fin() {
-      if (dead) return; setTitle('Battle Finished (' + R + '/' + R + ')');
-      for (var p = 0; p < n; p++) { var w = b.win.indexOf(p) > -1, bd = q('#bb' + p); bd.innerHTML = w ? '<div class="br-res w"><small>WINNER</small><span>' + pc(b.share) + '</span></div>' : '<div class="br-res l">LOST BATTLE</div>'; if (p === 0 && !b.replay) bd.insertAdjacentHTML('beforeend', '<button type="button" class="br-rec" data-bt="rec">Recreate Battle</button>'); if (p === 0 && b.replay) bd.insertAdjacentHTML('beforeend', '<button type="button" class="br-rec" data-bt="rec">Recreate Battle</button>'); q('#bc' + p).classList.add(w ? 'win' : 'lose'); }
-      confetti(d); if (!b.replay && !b.done) { b.done = 1; b.pay && b.pay(); } else if (b.you) coins(24);
-      beep(b.you ? 880 : 200, .5, .07); if (b.you) setTimeout(function () { beep(1175, .4, .06); }, 180);
-    }
-  };
+  RB.tierColors = RC; RB.confetti = function (host) { var w = doc.createElement('div'); w.className = 'br-cf'; var cl = ['#ff3df2', '#2be39a', '#ffe14d', '#4aa3ff', '#ff5a4a', '#b46bff'], h = ''; for (var i = 0; i < 90; i++) h += '<i style="left:' + rf() * 100 + '%;background:' + cl[i % 6] + ';animation-delay:' + rf() * .8 + 's;animation-duration:' + (1.8 + rf() * 1.6) + 's;--sx:' + ((rf() - .5) * 120) + 'px"></i>'; w.innerHTML = h; (host || doc.body).appendChild(w); setTimeout(function () { w.remove(); }, 4200); };
   RB.route();
 })();
