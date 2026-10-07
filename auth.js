@@ -18,9 +18,10 @@
   function avatarHTML(u, size) {
     size = size || 30;
     if (u && u.avatar) return '<img src="' + u.avatar + '" alt="" style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover">';
-    var h = u ? (u.name || '?').charCodeAt(0) * 47 % 360 : 200;
-    return '<i style="display:grid;place-items:center;width:' + size + 'px;height:' + size + 'px;border-radius:50%;background:hsl(' + h + ' 45% 30%);color:hsl(' + h + ' 70% 82%);font:800 ' + Math.round(size * .4) + 'px \'Exo 2\',sans-serif">' + esc(ini(u ? u.name : '?')) + '</i>';
+    return '<img src="img/avatar.png" alt="" style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover;background:#1c3a63">';
   }
+  /* level / xp: level n needs n*n*2500 total wagered gems */
+  function xpInfo(u) { var x = (u && u.xp) || 0, lv = Math.floor(Math.sqrt(x / 2500)), cur = lv * lv * 2500, nxt = (lv + 1) * (lv + 1) * 2500; return { lv: lv, p: Math.max(0, Math.min(1, (x - cur) / (nxt - cur))), x: x, need: nxt - x }; }
 
   function login(p) {
     var u = users(), ex = u[p.id];
@@ -46,6 +47,8 @@
     var u = current(); if (!u) return;
     var log = rj(BK, []); log.unshift({ t: Date.now(), uid: u.id, name: u.name, game: game, bet: fl(bet), mult: fl(mult), payout: fl(payout) });
     if (log.length > 500) log.length = 500; wj(BK, log);
+    var us = users(); if (us[u.id]) { us[u.id].xp = fl((us[u.id].xp || 0) + (+bet || 0)); saveUsers(us); }
+    try { refresh(); } catch (e) {}
   }
   function betlog() { return rj(BK, []); }
   function clearBetLog() { wj(BK, []); }
@@ -97,8 +100,10 @@
       acct.innerHTML = '<button type="button" class="loginbtn" id="acct-open">Log In</button>';
       document.getElementById('acct-open').addEventListener('click', function () { openLogin(); });
     } else {
-      acct.innerHTML = '<div class="acctwrap"><button type="button" class="user" id="acct-open" aria-haspopup="true" aria-expanded="false">' + avatarHTML(u, 32) + '<span class="uname">' + esc(u.name) + (u.admin ? ' <i>admin</i>' : '') + '</span></button><div class="acctmenu" id="acct-menu" hidden>' +
-        '<div class="am-h">' + avatarHTML(u, 38) + '<div><b>' + esc(u.name) + '</b><small>' + esc(u.provider === 'google' ? u.email : 'Demo account') + '</small></div></div>' +
+      var xi = xpInfo(u);
+      acct.innerHTML = '<div class="acctwrap"><button type="button" class="user" id="acct-open" aria-haspopup="true" aria-expanded="false" aria-label="Account menu"><span class="pf-av">' + avatarHTML(u, 38) + '<i class="lv">' + xi.lv + '</i></span><span class="pf-nm"><b>' + esc(u.name) + '</b><i class="caret"></i></span><span class="xp" title="Level ' + xi.lv + ' \u00b7 ' + Math.round(xi.p * 100) + '% to level ' + (xi.lv + 1) + '"><i style="width:' + Math.max(xi.p * 100, xi.x > 0 ? 3 : 0) + '%"></i></span></button><div class="acctmenu" id="acct-menu" hidden>' +
+        '<div class="am-h">' + avatarHTML(u, 38) + '<div><b>' + esc(u.name) + '</b><small>' + esc(u.provider === 'google' ? u.email : 'Demo account') + (u.admin ? ' \u00b7 Admin' : '') + '</small></div></div>' +
+        '<div class="am-lv"><span>Level <b>' + xi.lv + '</b></span><span>' + fl(xi.need).toLocaleString('en-US') + ' gems to level ' + (xi.lv + 1) + '</span></div>' +
         (u.admin ? '<a href="#admin">&#9881; Admin Panel</a>' : '') + '<button type="button" id="acct-logout">&#8630; Log Out</button></div></div>';
       document.getElementById('acct-open').addEventListener('click', function (e) { e.stopPropagation(); var m = document.getElementById('acct-menu'); m.hidden = !m.hidden; this.setAttribute('aria-expanded', String(!m.hidden)); });
       document.getElementById('acct-logout').addEventListener('click', logout);

@@ -82,7 +82,7 @@
   }
 
   function fld(label, type, key, val, min, max, step) {
-    return '<label class="fld" style="margin-bottom:12px"><span style="color:#9fb6cc;font-size:11px;font-weight:800;text-transform:uppercase">' + label + '</span><input class="inp" type="' + type + '" data-cfgkey="' + key + '" value="' + esc(String(val)) + '"' + (min !== undefined ? ' min="' + min + '"' : '') + (max ? ' max="' + max + '"' : '') + (step ? ' step="' + step + '"' : '') + '></label>';
+    return '<label class="fld" style="margin-bottom:12px"><span style="color:#b5a1ca;font-size:11px;font-weight:800;text-transform:uppercase">' + label + '</span><input class="inp" type="' + type + '" data-cfgkey="' + key + '" value="' + esc(String(val)) + '"' + (min !== undefined ? ' min="' + min + '"' : '') + (max ? ' max="' + max + '"' : '') + (step ? ' step="' + step + '"' : '') + '></label>';
   }
   function tog(label, key, val) {
     return '<label style="display:flex;align-items:center;gap:14px;margin-bottom:12px;cursor:pointer"><span class="sw ' + (val ? 'on' : '') + ' adtgl" data-cfgkey="' + key + '" role="switch" aria-checked="' + (val ? 'true' : 'false') + '" tabindex="0"></span><span style="font-weight:800;font-size:13px">' + label + '</span></label>';
