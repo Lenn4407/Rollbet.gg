@@ -5,7 +5,7 @@
   var KEY = 'rollbet_cfg_v1';
   var D = {
     startBalance: 500000,
-    announcement: '\ud83c\udf83 Happy Halloween! Trick or treat \u2014 spooky play-money vibes all week \ud83d\udc7b',
+    announcement: '',
     minesEdge: 0.9,
     duelsEdge: 0.95,
     crashRate: 0.12,
