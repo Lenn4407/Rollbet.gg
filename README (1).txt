@@ -1,6 +1,3 @@
-Crash background music
-----------------------
-Put your music file here and name it:   crash.mp3
-It plays (looped) only on the Crash game and stops when you leave it.
-If this file is missing, a built-in original synth loop plays instead.
-(Use music you own or have the rights to use.)
+Original teal/navy theme (before the Halloween recolour).
+To go back: copy the css/, js/ and img/ folders and index-modular.html from this folder over the ones one level up,
+then rebuild/replace index.html (or just use index-modular.html).
