@@ -32,10 +32,10 @@
     var cv = q('#cr-canvas'), w = cv.clientWidth, h = cv.clientHeight, i; if (!w) return;
     if (cv.width !== w) cv.width = w; if (cv.height !== h) cv.height = h;
     var x = cv.getContext('2d'), pad = 36, crashed = C.ph === 'crash'; x.clearRect(0, 0, w, h);
-    x.strokeStyle = 'rgba(90,150,180,.12)'; x.lineWidth = 1;
+    x.strokeStyle = 'rgba(128,94,176,.12)'; x.lineWidth = 1;
     for (i = 1; i < 5; i++) { x.beginPath(); x.moveTo(0, h * i / 5); x.lineTo(w, h * i / 5); x.stroke(); }
     if (C.ph !== 'wait') {
-      var el = C.ph === 'run' ? (Date.now() - C.start) / 1000 : Math.log(C.cp) / RATE, Tm = Math.max(6, el * 1.12), Mm = Math.max(2, C.m * 1.15), pts = [], col = crashed ? '255,90,70' : '29,233,182';
+      var el = C.ph === 'run' ? (Date.now() - C.start) / 1000 : Math.log(C.cp) / RATE, Tm = Math.max(6, el * 1.12), Mm = Math.max(2, C.m * 1.15), pts = [], col = crashed ? '255,90,70' : '255,140,32';
       for (i = 0; i <= 60; i++) { var t = el * i / 60; pts.push([pad + t / Tm * (w - 2 * pad), h - pad - (Math.exp(RATE * t) - 1) / (Mm - 1) * (h - 2 * pad)]); }
       if (!window.RBCrashFx) {
       x.beginPath(); pts.forEach(function (p, k) { if (k) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); });
@@ -59,7 +59,7 @@
     if (C.bets.length !== C.bn) { C.bn = C.bets.length; q('#cr-rows').innerHTML = C.bets.length ? C.bets.slice(0, 12).map(function (r) { return row('Crash', r.t, r.bet, r.m, r.p); }).join('') : '<div class="empty">No bets yet. Place a bet before the round starts.</div>'; }
   }
   V.crash = function () {
-    sec('crash').innerHTML = '<div class="cr-wrap"><div class="m-panel cr-panel"><div class="cr-tabs"><button type="button" class="on" data-act="crtab" data-k="m">Manual</button><button type="button" data-act="crtab" data-k="a">Automatic</button></div><div class="cr-tools"><button type="button" data-act="crfair">Fairness</button><button type="button" data-act="crmute" id="cr-mute">Mute</button></div>' + amtBox('cr-amt', C.amt, 'cra') + '<label class="fld">Auto Cashout<span class="amt"><input id="cr-auto" placeholder="0.00" value="' + esc(C.auto) + '" inputmode="decimal" aria-label="Auto cashout"><span style="color:#3f6f96;font-weight:800;padding-right:8px">x</span></span></label><button type="button" class="go" id="cr-go" data-act="crgo">Place Bet</button><div class="cr-play"><div class="cp-h"><span><b id="cr-pn">0</b> Playing</span><span id="cr-pt"></span></div><div id="cr-pl"></div></div></div><div class="cr-col"><div class="cr-board"><canvas id="cr-canvas"></canvas><div class="cr-mult" id="cr-mult"></div></div><div class="hist" id="cr-hist"></div></div><div class="m-bets" style="grid-column:1/-1"><div class="tabs"><button type="button" class="on">My Bets</button></div><div class="tbl">' + HEAD + '<div id="cr-rows"></div></div></div></div>';
+    sec('crash').innerHTML = '<div class="cr-wrap"><div class="m-panel cr-panel"><div class="cr-tabs"><button type="button" class="on" data-act="crtab" data-k="m">Manual</button><button type="button" data-act="crtab" data-k="a">Automatic</button></div><div class="cr-tools"><button type="button" data-act="crfair">Fairness</button><button type="button" data-act="crmute" id="cr-mute">Mute</button></div>' + amtBox('cr-amt', C.amt, 'cra') + '<label class="fld">Auto Cashout<span class="amt"><input id="cr-auto" placeholder="0.00" value="' + esc(C.auto) + '" inputmode="decimal" aria-label="Auto cashout"><span style="color:#684293;font-weight:800;padding-right:8px">x</span></span></label><button type="button" class="go" id="cr-go" data-act="crgo">Place Bet</button><div class="cr-play"><div class="cp-h"><span><b id="cr-pn">0</b> Playing</span><span id="cr-pt"></span></div><div id="cr-pl"></div></div></div><div class="cr-col"><div class="cr-board"><canvas id="cr-canvas"></canvas><div class="cr-mult" id="cr-mult"></div></div><div class="hist" id="cr-hist"></div></div><div class="m-bets" style="grid-column:1/-1"><div class="tabs"><button type="button" class="on">My Bets</button></div><div class="tbl">' + HEAD + '<div id="cr-rows"></div></div></div></div>';
     C.hh = ''; C.bn = -1; C.pl = ''; cPaint();
   };
   A.cra = function (a) { setAmt('cr-amt', a.dataset.a); C.amt = q('#cr-amt').value; };
@@ -104,7 +104,7 @@
   };
 
   /* ================= JACKPOT ================= */
-  var J = { ph: 'wait', end: Date.now() + 20000, pl: [], to: 0, t0: 0, win: -1, hist: [], nb: 0, fee: function () { return RBCFG.get('jackpotFee', 0.95); } }, JC = ['#1de9b6', '#f0c236', '#7a6ee0', '#ff6b5b', '#4aa3ff', '#ff8ad8', '#9be15d', '#ffa64d'], JB = [], jam = '100.00';
+  var J = { ph: 'wait', end: Date.now() + 20000, pl: [], to: 0, t0: 0, win: -1, hist: [], nb: 0, fee: function () { return RBCFG.get('jackpotFee', 0.95); } }, JC = ['#f38713', '#f0c236', '#c073db', '#ff6b5b', '#a351f8', '#ff8ad8', '#e89256', '#ffa64d'], JB = [], jam = '100.00';
   function jtot() { return J.pl.reduce(function (a, p) { return a + p.bet; }, 0); }
   function jbot() { if (J.pl.length >= 8) return; J.pl.push({ n: 'Bot ' + (++J.nb), bet: Math.round((500 + rf() * rf() * 15000) / 10) * 10, bot: 1 }); }
   function jLoop() {
@@ -131,20 +131,20 @@
     var cv = q('#jp-c'), x = cv.getContext('2d'), S = cv.width, cx = S / 2, R = S / 2 - 10, tot = jtot(), rot = 0, i;
     if (J.ph === 'spin') { var u = Math.min(1, (Date.now() - J.t0) / 5500); rot = J.to * (1 - Math.pow(1 - u, 4)); } else if (J.ph === 'done') rot = J.to;
     x.clearRect(0, 0, S, S); x.save(); x.translate(cx, cx); x.rotate(rot - Math.PI / 2);
-    if (!tot) { x.beginPath(); x.arc(0, 0, R, 0, 6.283); x.fillStyle = 'rgba(20,50,74,.6)'; x.fill(); }
-    var a0 = 0; J.pl.forEach(function (p, k) { var a1 = a0 + p.bet / tot * 6.283; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, a0, a1); x.closePath(); x.fillStyle = JC[k % 8]; x.fill(); x.strokeStyle = '#04121f'; x.lineWidth = 3; x.stroke(); a0 = a1; });
-    x.restore(); x.beginPath(); x.arc(cx, cx, R * .5, 0, 6.283); x.fillStyle = '#04121f'; x.fill();
-    x.fillStyle = '#fff'; x.font = '800 22px Exo 2,sans-serif'; x.textAlign = 'center'; x.fillText(f2(tot), cx, cx + 4); x.fillStyle = '#7f97ad'; x.font = '800 11px Exo 2,sans-serif'; x.fillText('TOTAL POT', cx, cx + 24);
+    if (!tot) { x.beginPath(); x.arc(0, 0, R, 0, 6.283); x.fillStyle = 'rgba(45,22,72,.6)'; x.fill(); }
+    var a0 = 0; J.pl.forEach(function (p, k) { var a1 = a0 + p.bet / tot * 6.283; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, a0, a1); x.closePath(); x.fillStyle = JC[k % 8]; x.fill(); x.strokeStyle = '#11051e'; x.lineWidth = 3; x.stroke(); a0 = a1; });
+    x.restore(); x.beginPath(); x.arc(cx, cx, R * .5, 0, 6.283); x.fillStyle = '#11051e'; x.fill();
+    x.fillStyle = '#fff'; x.font = '800 22px Exo 2,sans-serif'; x.textAlign = 'center'; x.fillText(f2(tot), cx, cx + 4); x.fillStyle = '#9581ab'; x.font = '800 11px Exo 2,sans-serif'; x.fillText('TOTAL POT', cx, cx + 24);
     x.beginPath(); x.moveTo(cx - 12, 0); x.lineTo(cx + 12, 0); x.lineTo(cx, 26); x.closePath(); x.fillStyle = '#fff'; x.fill();
     var left = Math.max(0, (J.end - Date.now()) / 1000);
     q('#jp-t').textContent = J.ph === 'wait' ? 'Round starts in ' + left.toFixed(1) + 's' : J.ph === 'spin' ? 'Spinning...' : J.pl[J.win].n + ' wins ' + f2(fl(tot * RBCFG.get('jackpotFee', 0.95)));
-    var l = J.pl.map(function (p, k) { return '<div class="ri' + (J.ph === 'done' && k === J.win ? ' w' : '') + '"><span style="display:flex;align-items:center;gap:8px"><i class="pav" style="width:24px;height:24px;background:' + JC[k % 8] + ';color:#04121f">' + esc(p.n[0]) + '</i>' + esc(p.me ? 'You' : p.n) + '</span><span>' + f2(p.bet) + ' <small style="opacity:.6">' + (p.bet / tot * 100).toFixed(1) + '%</small></span></div>'; }).join('') || '<div class="empty">No players yet.</div>';
+    var l = J.pl.map(function (p, k) { return '<div class="ri' + (J.ph === 'done' && k === J.win ? ' w' : '') + '"><span style="display:flex;align-items:center;gap:8px"><i class="pav" style="width:24px;height:24px;background:' + JC[k % 8] + ';color:#11051e">' + esc(p.n[0]) + '</i>' + esc(p.me ? 'You' : p.n) + '</span><span>' + f2(p.bet) + ' <small style="opacity:.6">' + (p.bet / tot * 100).toFixed(1) + '%</small></span></div>'; }).join('') || '<div class="empty">No players yet.</div>';
     if (l !== J.pll) { J.pll = l; q('#jp-l').innerHTML = l; }
     var b = q('#jp-go'); b.disabled = J.ph !== 'wait';
     if (JB.length !== J.bn) { J.bn = JB.length; q('#jr-rows').innerHTML = JB.length ? JB.slice(0, 8).map(function (r) { return row('Jackpot', r.t, r.bet, r.m, r.p); }).join('') : '<div class="empty">No bets yet.</div>'; }
   }
   V.jackpot = function () {
-    sec('jackpot').innerHTML = '<div class="jp"><div class="m-panel">' + amtBox('jp-amt', jam, 'jpa') + '<button type="button" class="go" id="jp-go" data-act="jpgo">Join Round</button><p class="sub" style="margin:0;font-size:12px;color:#7f97ad;font-weight:700">Winner is picked by chance: the more you put in, the bigger your slice. 5% fee.</p></div><div class="jw"><div class="jt" id="jp-t"></div><canvas id="jp-c" width="320" height="320"></canvas></div><div class="jl"><div class="lbl3">Players</div><div id="jp-l"></div><div class="lbl3" style="margin-top:14px">Last winners</div>' + (J.hist.map(function (h) { return '<div class="ri">' + esc(h) + '</div>'; }).join('') || '<div class="empty">None yet.</div>') + '</div><div class="m-bets" style="grid-column:1/-1"><div class="tabs"><button type="button" class="on">My Bets</button></div><div class="tbl">' + HEAD + '<div id="jr-rows"></div></div></div></div>';
+    sec('jackpot').innerHTML = '<div class="jp"><div class="m-panel">' + amtBox('jp-amt', jam, 'jpa') + '<button type="button" class="go" id="jp-go" data-act="jpgo">Join Round</button><p class="sub" style="margin:0;font-size:12px;color:#9581ab;font-weight:700">Winner is picked by chance: the more you put in, the bigger your slice. 5% fee.</p></div><div class="jw"><div class="jt" id="jp-t"></div><canvas id="jp-c" width="320" height="320"></canvas></div><div class="jl"><div class="lbl3">Players</div><div id="jp-l"></div><div class="lbl3" style="margin-top:14px">Last winners</div>' + (J.hist.map(function (h) { return '<div class="ri">' + esc(h) + '</div>'; }).join('') || '<div class="empty">None yet.</div>') + '</div><div class="m-bets" style="grid-column:1/-1"><div class="tabs"><button type="button" class="on">My Bets</button></div><div class="tbl">' + HEAD + '<div id="jr-rows"></div></div></div></div>';
     J.pll = ''; J.bn = -1; jPaint();
   };
   A.jpa = function (a) { setAmt('jp-amt', a.dataset.a); jam = q('#jp-amt').value; };
