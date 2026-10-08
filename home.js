@@ -1,5 +1,5 @@
 (function () {
-  var NAMES = {battles:'Battles',crossroad:'Crossroad',crash:'Crash',blackjack:'Blackjack',mines:'Mines',jackpot:'Roll',duels:'Duels',slide:'Slide',cases:'Cases'};
+  var NAMES = {battles:'Battles',crossroad:'Crossroad',crash:'Crash',blackjack:'Blackjack',mines:'Mines',jackpot:'Roll',duels:'Duels',slide:'Slide',towers:'Towers',cases:'Cases'};
   var dlg = document.getElementById('game-dlg'), btn = document.getElementById('play-btn'), menu = document.getElementById('play-menu');
   function openGame(id, src) {
     dlg.querySelector('img').src = src || '';

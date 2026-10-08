@@ -46,11 +46,11 @@
     if (X.ph === 'play' && X.k > 0) return end(true);
     if (X.ph === 'hit' || X.ph === 'hop' || X.ph === 'play') return;
     var b = num(q('#rd-amt').value); if (b <= 0) return toast('Enter a bet amount.'); if (b > bal()) return toast('Not enough balance.');
-    setBal(bal() - b); X.bet = b; X.amt = q('#rd-amt').value; X.ph = 'play'; X.k = 0; X.at = 0; X.dead = 0; X.res = ''; X.rig = (window.RBAuth && RBAuth.rigFor ? RBAuth.rigFor('crossroad') : null); V.crossroad(); RB.beep(660, .08, .04);
+    setBal(bal() - b); X.bet = b; X.amt = q('#rd-amt').value; X.ph = 'play'; X.k = 0; X.at = 0; X.dead = 0; X.res = ''; V.crossroad(); RB.beep(660, .08, .04);
   };
   function feathers(ch) { var r = ch.getBoundingClientRect(), i; for (i = 0; i < 9; i++) { var f = doc.createElement('i'); f.className = 'ft'; f.style.left = r.left + r.width / 2 + 'px'; f.style.top = r.top + r.height / 2 + 'px'; f.style.setProperty('--dx', (rf() - .5) * 140 + 'px'); f.style.setProperty('--dy', (rf() - .7) * 120 + 'px'); doc.body.appendChild(f); setTimeout(function (e) { e.remove(); }.bind(null, f), 900); } }
   function step() {
-    var board = q('#rd-board'), ch = q('#rd-ch'), lane = X.k + 1, ln = board.querySelectorAll('.rd-ln')[lane - 1], safe = X.rig === 'win' ? true : X.rig === 'lose' ? false : rf() < P()[X.d];
+    var board = q('#rd-board'), ch = q('#rd-ch'), lane = X.k + 1, ln = board.querySelectorAll('.rd-ln')[lane - 1], safe = rf() < P()[X.d];
     ch.classList.remove('hop'); void ch.offsetWidth; ch.classList.add('hop'); X.at = lane; ch.style.left = lx(lane) + '%'; ln.classList.add('quiet'); RB.beep(520 + lane * 30, .07, .04);
     if (safe) { X.ph = 'hop'; paint(); setTimeout(function () { X.k = lane; X.ph = lane === N ? 'play' : 'play'; ch.classList.remove('hop'); if (X.k === N) end(true); else paint(); }, 370); return; }
     X.ph = 'hit'; paint();

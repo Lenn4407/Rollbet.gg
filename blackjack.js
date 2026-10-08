@@ -10,15 +10,6 @@
   function val(h) { var t = 0, a = 0; h.forEach(function (c) { t += cv(c); if (c.r === 'A') a++; }); while (t > 21 && a--) t -= 10; return t; }
   function red(c) { return c.s === SU[1] || c.s === SU[2]; }
   function draw() { return { r: RK[rnd(13)], s: SU[rnd(4)], fresh: 1 }; }
-  function rg(g) { return window.RBAuth && RBAuth.rigFor ? RBAuth.rigFor(g) : null; }
-  function rc(ranks) { return { r: ranks[rnd(ranks.length)], s: SU[rnd(4)], fresh: 1 }; }
-  var TENS = ['10', 'J', 'Q', 'K'];
-  function cardFor(who, hand) {   // rigged draws: who = 'p' (player hit) or 'd' (dealer draw)
-    var t = val(hand), room = 21 - t, small = RK.filter(function (r) { return cv({ r: r }) <= room && r !== 'A'; });
-    if (K.rig === 'win') { if (who === 'p') return small.length ? rc(small) : draw(); return t < 17 ? rc(TENS) : draw(); }
-    if (K.rig === 'lose') { if (who === 'p') return t >= 12 ? rc(TENS) : draw(); var need = RK.filter(function (r) { var v = t + cv({ r: r }); return v >= 17 && v <= 21; }); return need.length ? rc(need) : draw(); }
-    return draw();
-  }
   function hexid(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
   function newK(n) { return { n: n, seat: null, bet: 0, s21: 0, spp: 0, last: null, sel: 2, ph: 'bet', hands: [], hi: 0, d: [], msg: '', sub: '', gid: hexid(12), t0: Date.now(), wager: 0, sideBack: 0, split: 0 }; }
   function cur() { return K.hands[K.hi]; }
@@ -64,7 +55,7 @@
     var cd = play ? cur() : null, canD = play && cd.c.length === 2 && cd.bet <= bal(), canS = play && K.hands.length === 1 && cd.c.length === 2 && cv(cd.c[0]) === cv(cd.c[1]) && cd.bet <= bal();
     var act = play ? '<div class="bj2-act"><button type="button" data-act="khit"><i class="a1"></i>Hit</button><button type="button" data-act="kstand"><i class="a2">&#9995;</i>Stand</button><button type="button" data-act="ksplit"' + (canS ? '' : ' disabled') + '><i class="a3">V</i>Split</button><button type="button" data-act="kdbl"' + (canD ? '' : ' disabled') + '><i class="a4">x2</i>Double</button></div>' : '';
     s.innerHTML = '<div class="gt" style="align-items:center"><a class="bk" href="#blackjack" aria-label="Back">&larr;</a><div><div class="bj2-nm"><span>' + ic('crd') + '</span>Blackjack</div><div class="lb2" style="text-transform:none;margin-top:3px">Lobby ' + n + ' - Game ID ' + K.gid + '</div></div><span class="sp"></span><div style="text-align:center">' + (T.wh ? '<div class="wt lb2" style="justify-content:center">Whale</div>' : '') + '<span class="bj2-rng' + (T.wh ? ' w' : '') + '">' + pc(T.min) + '<b>-</b>' + pc(T.max) + '</span></div><span class="sp"></span><button class="dk" data-act="krules">' + ic('lnk') + ' Game Rules</button></div>' +
-      '<div class="bj2"><div class="bj2-st"><div class="bj2-tt">' + (tm ? '<svg class="ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="rgba(158,124,216,.25)" stroke-width="3"/><circle id="bj-ring" cx="12" cy="12" r="9" fill="none" stroke="#f38713" stroke-width="3" stroke-linecap="round" stroke-dasharray="56.5" stroke-dashoffset="0" transform="rotate(-90 12 12)"/></svg>' : '') + '<b>' + esc(title) + '</b>' + (tm ? '<em id="bj-tm">(15.00s)</em>' : '') + '</div>' + act + '</div>' +
+      '<div class="bj2"><div class="bj2-st"><div class="bj2-tt">' + (tm ? '<svg class="ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="rgba(120,200,220,.25)" stroke-width="3"/><circle id="bj-ring" cx="12" cy="12" r="9" fill="none" stroke="#1de9b6" stroke-width="3" stroke-linecap="round" stroke-dasharray="56.5" stroke-dashoffset="0" transform="rotate(-90 12 12)"/></svg>' : '') + '<b>' + esc(title) + '</b>' + (tm ? '<em id="bj-tm">(15.00s)</em>' : '') + '</div>' + act + '</div>' +
       '<div class="bj2-tbl"><div class="bj2-rim"></div><div class="bj2-felt"></div>' +
       '<svg viewBox="0 0 780 430" class="bj2-txt" aria-hidden="true"><defs><path id="ar1" d="M170 190Q390 330 610 190"/><path id="ar2" d="M130 230Q390 400 650 230"/><path id="ar3" d="M190 160Q390 280 590 160"/></defs><text font-weight="800" fill="rgba(0,0,0,.26)"><textPath href="#ar3" startOffset="50%" text-anchor="middle" font-size="9" letter-spacing="1">DEALER MUST STAND ON 17 AND MUST DRAW ON 16</textPath></text><text font-weight="800" fill="rgba(0,0,0,.26)"><textPath href="#ar1" startOffset="50%" text-anchor="middle" font-size="17" letter-spacing="2">BLACKJACK PAYS 3 TO 2</textPath></text><text font-weight="800" fill="rgba(0,0,0,.26)"><textPath href="#ar2" startOffset="50%" text-anchor="middle" font-size="14" letter-spacing="2">INSURANCE PAYS 2 TO 1</textPath></text><text x="390" y="140" text-anchor="middle" font-style="italic" font-weight="800" font-size="44" fill="rgba(0,0,0,.2)">ROLL</text><text x="390" y="178" text-anchor="middle" font-style="italic" font-weight="800" font-size="44" fill="rgba(0,0,0,.2)">BET</text></svg>' +
       '<div class="a" style="left:19%;top:17%"><div class="bjd"></div></div><div class="a" style="left:81%;top:17%"><div class="bjd"></div></div><div class="a" style="left:50%;top:9%"><div class="tray"><i class="cc1"></i><i class="cc2"></i><i class="cc3"></i><i class="cc4"></i></div></div>' + o + cards + (mid ? '<div class="a" style="left:50%;top:' + (K.d.length ? '54%' : '36%') + '">' + mid + '</div>' : '') + '</div></div>';
@@ -90,20 +81,20 @@
   A.kdeal = function () { deal(); };
   function deal() {
     var T = tier(K.n); if (K.bet < T.min) return toast('Table minimum is ' + f2(T.min)); var tot = K.bet + K.s21 + K.spp; if (tot > bal()) return toast('Not enough balance.');
-    setBal(bal() - tot); K.last = { b: K.bet, a: K.s21, p: K.spp }; K.wager = tot; K.rig = rg('blackjack'); K.hands = [{ c: K.rig === 'win' ? [rc(TENS), rc(['9', '10', 'A'])] : K.rig === 'lose' ? [rc(TENS), rc(['6', '5'])] : [draw(), draw()], bet: K.bet, done: 0 }]; K.hi = 0; K.d = K.rig === 'win' ? [rc(TENS), rc(['6', '5'])] : K.rig === 'lose' ? [rc(TENS), rc(['9', '10', 'A'])] : [draw(), draw()]; K.ph = 'play'; K.msg = ''; K.sub = ''; K.split = 0; K.t0 = Date.now();
+    setBal(bal() - tot); K.last = { b: K.bet, a: K.s21, p: K.spp }; K.wager = tot; K.hands = [{ c: [draw(), draw()], bet: K.bet, done: 0 }]; K.hi = 0; K.d = [draw(), draw()]; K.ph = 'play'; K.msg = ''; K.sub = ''; K.split = 0; K.t0 = Date.now();
     var back = 0, parts = [], h = K.hands[0].c; if (K.spp) { var m = pp(h); if (m) { back += K.spp * (1 + m.x); parts.push(m.n + ' +' + f2(K.spp * m.x)); } } if (K.s21) { var t = t21([h[0], h[1], K.d[0]]); if (t) { back += K.s21 * (1 + t.x); parts.push(t.n + ' +' + f2(K.s21 * t.x)); } }
     K.sideBack = back; K.sideStake = K.s21 + K.spp; K.sideMsg = parts.join(' \u00b7 '); if (back) setBal(bal() + back);
     if (val(h) === 21) return finish(); render();
   }
-  A.khit = function () { if (K.ph !== 'play') return; var h = cur(); h.c.push(cardFor('p', h.c)); K.t0 = Date.now(); if (val(h.c) >= 21) return next(); render(); };
+  A.khit = function () { if (K.ph !== 'play') return; var h = cur(); h.c.push(draw()); K.t0 = Date.now(); if (val(h.c) >= 21) return next(); render(); };
   A.kstand = function () { if (K.ph === 'play') next(); };
-  A.kdbl = function () { if (K.ph !== 'play') return; var h = cur(); if (h.c.length !== 2 || h.bet > bal()) return; setBal(bal() - h.bet); K.wager += h.bet; h.bet *= 2; h.c.push(cardFor('p', h.c)); next(); };
+  A.kdbl = function () { if (K.ph !== 'play') return; var h = cur(); if (h.c.length !== 2 || h.bet > bal()) return; setBal(bal() - h.bet); K.wager += h.bet; h.bet *= 2; h.c.push(draw()); next(); };
   A.ksplit = function () { if (K.ph !== 'play') return; var h = cur(); if (K.hands.length !== 1 || h.c.length !== 2 || cv(h.c[0]) !== cv(h.c[1]) || h.bet > bal()) return; setBal(bal() - h.bet); K.wager += h.bet; var c2 = h.c.pop(); h.c.push(draw()); K.hands.push({ c: [c2, draw()], bet: h.bet, done: 0 }); K.split = 1; K.t0 = Date.now(); if (val(h.c) === 21) return next(); render(); };
   function next() {
     cur().done = 1; if (K.hi < K.hands.length - 1) { K.hi++; K.t0 = Date.now(); if (val(cur().c) >= 21) return next(); render(); } else finish();
   }
   function finish() {
-    K.ph = 'done'; var any = K.hands.some(function (h) { return val(h.c) <= 21; }); if (any) while (val(K.d) < 17) K.d.push(cardFor('d', K.d));
+    K.ph = 'done'; var any = K.hands.some(function (h) { return val(h.c) <= 21; }); if (any) while (val(K.d) < 17) K.d.push(draw());
     var dv = val(K.d), dnat = dv === 21 && K.d.length === 2, back = 0, res = [];
     K.hands.forEach(function (h) {
       var pv = val(h.c), nat = pv === 21 && h.c.length === 2 && !K.split, b = 0, r;
