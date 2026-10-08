@@ -77,13 +77,15 @@
     var T = cells(), M = +$('m-mines').value, a = [], i;
     for (i = 0; i < T; i++) a.push(i);
     for (i = T - 1; i > 0; i--) { var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; }
-    G = { bet: b, T: T, M: M, mines: a.slice(0, M), open: [], over: false };
+    G = { bet: b, T: T, M: M, mines: a.slice(0, M), open: [], over: false, rig: (window.RBAuth && RBAuth.rigFor ? RBAuth.rigFor('mines') : null) };
     board(); $('m-res').hidden = true; lock(true); ui();
   }
   var SPIN = 520;
   function pick(i) {
     if (!G || G.over || G.busy || G.open.indexOf(i) > -1) return;
     var c = $('m-cells').children[i]; if (c.classList.contains('spin')) return;
+    if (G.rig === 'win' && G.mines.indexOf(i) > -1) { var fr = [], tt; for (tt = 0; tt < G.T; tt++) if (G.open.indexOf(tt) < 0 && G.mines.indexOf(tt) < 0 && tt !== i) fr.push(tt); if (fr.length) G.mines[G.mines.indexOf(i)] = fr[rnd(fr.length)]; }
+    else if (G.rig === 'lose' && G.mines.indexOf(i) < 0) G.mines[rnd(G.mines.length)] = i;
     c.classList.add('spin'); whoosh();
     if (G.mines.indexOf(i) > -1) {
       G.busy = true; var g = G;

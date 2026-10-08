@@ -27,7 +27,7 @@
   function pos(px, anim) { var tr = q('#rl-tr'); if (!tr) return; tr.style.transition = anim || 'none'; tr.style.transform = 'translateX(-' + px + 'px)'; }
   function mark() { var tr = q('#rl-tr'); if (tr && tr.children[R.cidx]) tr.children[R.cidx].classList.add('win'); }
   function startSpin() {
-    var old = R.cards, oc = R.cidx, k, nw = []; R.m = gen(); R.jit = Math.round((rf() - .5) * CW * .55);
+    var old = R.cards, oc = R.cidx, k, nw = []; R.m = gen(); if (R.mine) { var rg = (window.RBAuth && RBAuth.rigFor ? RBAuth.rigFor('roll') : null); if (rg === 'win') R.m = Math.max(R.m, fl(R.mine.tgt + rf() * 2)); else if (rg === 'lose') R.m = R.mine.tgt > 1.02 ? fl(1 + rf() * (R.mine.tgt - 1.02)) : 1; } R.jit = Math.round((rf() - .5) * CW * .55);
     for (k = 0; k < NC; k++) nw.push(rc()); for (k = -START; k <= START; k++) if (old[oc + k]) nw[START + k] = old[oc + k];
     nw[IDX] = { m: R.m, i: rnd(RB.IT_().length) }; R.cards = nw; R.cidx = IDX;
     var tr = q('#rl-tr'); if (!tr) return; tr.innerHTML = nw.map(cardHTML).join(''); pos(START * CW, ''); void tr.offsetWidth; pos(IDX * CW + R.jit, 'transform ' + SPIN + 'ms cubic-bezier(.1,.75,.1,1)');

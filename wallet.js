@@ -60,7 +60,7 @@
   A.wcopy = function () { try { navigator.clipboard.writeText(W.addr); } catch (e) {} toast('Placeholder address copied.'); };
   A.wsel = function (a) { var k = a.dataset.k; W.sel[k] = !W.sel[k]; draw(); };
   function credit(g, label) {
-    var start = RB.bal(); RB.setBal(start + g); RB.coins(Math.min(46, 14 + Math.log10(g + 1) * 6)); toast(label + ' +' + RB.f2(g) + ' gems'); var el = q('#bal-amt'); if (el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+    var start = RB.bal(); RB.setBal(start + g); if (window.RBAuth && RBAuth.econ) RBAuth.econ(/deposit/i.test(label) ? 'deposit' : /code/i.test(label) ? 'code' : 'items', g, label); RB.coins(Math.min(46, 14 + Math.log10(g + 1) * 6)); toast(label + ' +' + RB.f2(g) + ' gems'); var el = q('#bal-amt'); if (el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
   }
   A.wsim = function () {
     if (W.busy) return; var g = parseFloat(W.gems) || 0; if (g < 100) return toast('Minimum deposit is 100 gems.'); W.busy = 1; var pb = q('#w-pb'), ps = q('#w-ps'), b = q('#w-sim'); b.disabled = true; b.textContent = 'Confirming...';
@@ -68,7 +68,7 @@
     steps.forEach(function (s) { setTimeout(function () { if (pb) pb.style.width = s[2] + '%'; if (ps) ps.textContent = s[1]; RB.beep(500 + s[2] * 4, .08, .03); }, s[0]); });
     setTimeout(function () { var bonus = W.promo ? 1.1 : 1; credit(Math.round(g * bonus * 100) / 100, 'Deposit credited'); if (W.promo) { W.promo = ''; } W.busy = 0; if (ps) ps.textContent = 'Credited!'; var bb = q('#w-sim'); if (bb) { bb.disabled = false; bb.textContent = 'Simulate deposit'; } }, 3300);
   };
-  A.wwd = function () { var g = parseFloat(W.gems) || 0; if (g < 1000) return toast('Minimum withdrawal is 1,000 gems.'); if (g > RB.bal()) return toast('Not enough balance.'); RB.setBal(RB.bal() - g); toast('Demo withdrawal of ' + RB.f2(g) + ' gems queued (nothing was sent).'); W.m = null; draw(); };
+  A.wwd = function () { var g = parseFloat(W.gems) || 0; if (g < 1000) return toast('Minimum withdrawal is 1,000 gems.'); if (g > RB.bal()) return toast('Not enough balance.'); RB.setBal(RB.bal() - g); if (window.RBAuth && RBAuth.econ) RBAuth.econ('withdraw', -g, 'Demo withdrawal'); toast('Demo withdrawal of ' + RB.f2(g) + ' gems queued (nothing was sent).'); W.m = null; draw(); };
   A.wsell = function (a) { var key = a.dataset.k, list = key === 'L' ? LIM : SKN, tot = 0; list.forEach(function (it, i) { if (W.sel[key + i]) tot += it[1]; }); if (!tot) return; credit(tot, 'Items deposited'); W.sel = {}; W.m = null; draw(); };
   A.wrbx = function () { var r = parseFloat(String((q('#w-rb') || {}).value).replace(/,/g, '')) || 0; if (r <= 0) return toast('Enter a Robux amount.'); credit(r * 4, 'Robux deposited'); };
   A.wredeem = function () {
