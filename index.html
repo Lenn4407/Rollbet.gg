@@ -1252,12 +1252,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function msg(t, ok) { var e = $('lg-msg'); e.textContent = t || ''; e.style.color = ok ? '#2be39a' : '#ff8a7a'; }
   function setMode(m) {
     mode = m; msg('');
-    $('lg-title').textContent = { 'in': 'Log in to Rollbet', up: 'Create your account', forgot: 'Reset your password', newpw: 'Choose a new password' }[m];
+    $('lg-title').textContent = { 'in': 'Log in to Rollbet', up: 'Create your account', sent: 'Check your email', forgot: 'Reset your password', newpw: 'Choose a new password' }[m];
     $('lg-name').hidden = $('lg-name').disabled = m !== 'up';
-    $('lg-email').hidden = $('lg-email').disabled = m === 'newpw';
-    $('lg-pass').hidden = $('lg-pass').disabled = m === 'forgot'; $('lg-pass').autocomplete = m === 'in' ? 'current-password' : 'new-password';
+    $('lg-email').hidden = $('lg-email').disabled = m === 'newpw' || m === 'sent'; $('lg-go').hidden = m === 'sent';
+    $('lg-pass').hidden = $('lg-pass').disabled = m === 'forgot' || m === 'sent'; $('lg-pass').autocomplete = m === 'in' ? 'current-password' : 'new-password';
     $('lg-go').textContent = { 'in': 'Log in', up: 'Create account', forgot: 'Send reset link', newpw: 'Save password' }[m];
-    $('lg-social').hidden = m === 'forgot' || m === 'newpw'; $('lg-resend').hidden = true;
+    $('lg-social').hidden = m !== 'in' && m !== 'up'; $('lg-resend').hidden = m !== 'sent';
     $('lg-swap').textContent = m === 'in' ? 'New here? Create an account' : 'Back to log in'; $('lg-swap').hidden = m === 'newpw'; $('lg-forgot').hidden = m !== 'in';
   }
   function openLogin(target) { pending = target || null; var d = $('login-dlg'); setMode('in'); if (!d.open) d.showModal(); }
@@ -1266,7 +1266,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function friendly(e) {
     var c = e.code || '';
     if (c === 'invalid_credentials') return 'Wrong email or password.';
-    if (c === 'email_not_confirmed') { $('lg-resend').hidden = false; return 'Confirm your email first. Check your inbox for the link.'; }
+    if (c === 'email_not_confirmed') { $('lg-resend').hidden = false; return 'Confirm your email first. Click the button in the email we sent you.'; }
+    if (c === 'otp_expired' || /link is invalid or has expired/.test(e.message)) return 'That link was already used or is too old. Try logging in.';
     if (c === 'weak_password') return 'Pick a stronger password.';
     if (c === 'email_address_not_authorized') return 'Email sign-up is not switched on yet. Use Discord for now.';
     if (c === 'validation_failed' && mode !== 'up') return 'Check your email address.';
@@ -1285,7 +1286,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     else p = sb.auth.updateUser({ password: pw });
     p.then(function (r) {
       go.disabled = false; if (r.error) return msg(friendly(r.error)); $('lg-pass').value = '';
-      if (mode === 'up' && !r.data.session) { msg('Almost done! We sent a link to ' + em + '. Open it to verify your email, then log in.', 1); $('lg-resend').hidden = false; }
+      if (mode === 'up' && !r.data.session) {
+        if (r.data.user && r.data.user.identities && !r.data.user.identities.length) { setMode('in'); return msg('That email already has an account. Log in instead.'); }
+        setMode('sent'); msg('We sent an email to ' + em + '. Click the button in it to confirm your account and start playing.', 1);
+      }
       else if (mode === 'forgot') msg('If that email has an account, a reset link is on its way.', 1);
       else if (mode === 'newpw') { toast('Password saved.'); closeLogin(); }
     });
@@ -1349,13 +1353,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     $('nm-form').addEventListener('submit', function (e) { e.preventDefault(); rpc('set_name', { new_name: $('nm-in').value.trim() }).then(function () { $('name-dlg').close(); toast('Username changed.'); sync(); }).catch(function () {}); });
     $('fair-form').addEventListener('submit', function (e) { e.preventDefault(); rpc('fair_rotate', { p_client_seed: $('fair-client').value.trim() || null }).then(function (s) { fairShow(s); $('fair-old').textContent = 'Your previous server seed: ' + s.revealed_seed; }).catch(function () {}); });
     var q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1)), err = q.get('error_description') || h.get('error_description');
-    if (err) { toast(err); history.replaceState(null, '', location.pathname); }
+    if (err) { toast(/otp_expired/.test(location.search + location.hash) ? friendly({ code: 'otp_expired' }) : err); history.replaceState(null, '', location.pathname); }
+    // Links in our emails carry a one-time token, so they work on any device, not just the one used to sign up
+    var tok = q.get('token_hash'), viaCode = q.has('code');
+    if (tok) {
+      history.replaceState(null, '', location.pathname);
+      sb.auth.verifyOtp({ token_hash: tok, type: q.get('type') === 'recovery' ? 'recovery' : 'email' }).then(function (r) { if (r.error) { openLogin(); msg(friendly(r.error)); } });
+    }
     var last; // the library calls this on load, login, logout and token refresh
     sb.auth.onAuthStateChange(function (ev, s) {
       setTimeout(function () {   // never call the library from inside its own callback
         if (ev === 'PASSWORD_RECOVERY') { openLogin(); setMode('newpw'); }
         var id = s ? s.user.id : null; if (id === last && ready) return; last = id;
-        load(s).then(function () { var first = !ready; ready = true; if (s && ev !== 'PASSWORD_RECOVERY') closeLogin(); entered(); if (ME && !first) toast('Welcome, ' + ME.name + '!'); guard(); });
+        load(s).then(function () { var first = !ready; ready = true; if (s && ev !== 'PASSWORD_RECOVERY') closeLogin(); entered(); if (ME && !first) toast('Welcome, ' + ME.name + '!'); guard();
+          if (viaCode && first && !s) { history.replaceState(null, '', location.pathname); openLogin(); msg('If you just confirmed your email, you can log in now.', 1); } });
       }, 0);
     });
     loadConfig(); refresh();
